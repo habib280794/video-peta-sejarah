@@ -1,0 +1,137 @@
+// Pasukan: banyak simbol kecil dalam formasi grid, warna kubu.
+// - Jumlah simbol di layar dibatasi (12–72); angka asli tampil di label.
+// - Muncul: tiap simbol "pop" dengan pegas, bergiliran (stagger).
+// - Bergerak: barisan belakang sedikit tertinggal; simbol bergoyang kecil seperti berjalan.
+// - Buyar (kalah): simbol terpencar ke segala arah, berputar, dan memudar.
+import React from 'react';
+import { spring, useVideoConfig } from 'remotion';
+import { usePanggung } from './Panggung';
+import { Simbol } from '../simbol/Simbol';
+import { acak, posisiPada, sedangBergerak, type Segmen } from '../gerak';
+import type { JenisSimbol } from '../tipe';
+import { FONT } from '../tema';
+
+export type PasukanSiap = {
+  kunci: string;
+  awal: [number, number];
+  segmen: Segmen[];
+  tMulai: number;
+  tBuyar: number | null;
+  warna: string;
+  simbol: JenisSimbol;
+  jumlah: number;
+  label: string | null;
+  arah: number;
+};
+
+const UKURAN = 28;
+const JARAK = 31;
+
+export const jumlahSimbol = (jumlah: number) => Math.max(12, Math.min(72, Math.round(Math.sqrt(jumlah) * 2.2)));
+
+export const Pasukan: React.FC<{ p: PasukanSiap; t: number }> = ({ p, t }) => {
+  const { fps } = useVideoConfig();
+  const { latlonKeLayar } = usePanggung();
+  if (t < p.tMulai) return null;
+
+  const seed = [...p.kunci].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) | 0;
+  const n = jumlahSimbol(p.jumlah);
+  const kolom = Math.ceil(Math.sqrt(n * 1.7));
+  const baris = Math.ceil(n / kolom);
+  const rad = (p.arah * Math.PI) / 180;
+  const cos = Math.cos(rad), sin = Math.sin(rad);
+  const bergerak = sedangBergerak(p.segmen, t);
+
+  const simbol: React.ReactNode[] = [];
+
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / kolom), c = i % kolom;
+    const diBarisIni = r === baris - 1 ? n - r * kolom : kolom;
+    // grid dengan baris selang-seling sedikit bergeser + ketidakrapian kecil
+    let ox = (c - (diBarisIni - 1) / 2 + (r % 2 ? 0.25 : -0.25)) * JARAK + (acak(seed, i) - 0.5) * 5;
+    let oy = (r - (baris - 1) / 2) * JARAK * 0.88 + (acak(seed, i + 999) - 0.5) * 5;
+    [ox, oy] = [ox * cos - oy * sin, ox * sin + oy * cos];
+
+    // barisan belakang tertinggal sedikit saat bergerak
+    const tunda = r * 0.07 + acak(seed, i + 77) * 0.05;
+    const [x0, y0] = latlonKeLayar(posisiPada(p.awal, p.segmen, t - tunda));
+    let x = x0 + ox, y = y0 + oy;
+    if (bergerak) y += Math.sin(t * 13 + i * 1.7) * 1.6;
+
+    // muncul bergiliran dengan pegas
+    const tunggu = (i / n) * 0.7 + acak(seed, i + 5) * 0.15;
+    const skala = spring({ frame: (t - p.tMulai - tunggu) * fps, fps, config: { damping: 11, mass: 0.5, stiffness: 140 } });
+    if (skala <= 0.001) continue;
+
+    let putar = 0, opasitas = 1;
+    if (p.tBuyar !== null && t > p.tBuyar) {
+      const u = t - p.tBuyar - acak(seed, i + 3) * 0.25;
+      if (u > 0) {
+        const sudut = acak(seed, i + 11) * Math.PI * 2;
+        const jauh = 60 + acak(seed, i + 13) * 150;
+        const k = 1 - Math.exp(-u * 2.4);
+        x += Math.cos(sudut) * jauh * k + ox * 0.6 * k;
+        y += Math.sin(sudut) * jauh * k + oy * 0.6 * k;
+        putar = (acak(seed, i + 17) - 0.5) * 240 * k;
+        const tersisa = acak(seed, i + 19) < 0.25; // sebagian kecil tetap terlihat (tercerai-berai)
+        opasitas = tersisa ? Math.max(0.45, 1 - u * 0.4) : Math.max(0, 1 - u / 1.3);
+      }
+    }
+    if (opasitas <= 0.01) continue;
+    simbol.push(
+      <div
+        key={i}
+        style={{
+          position: 'absolute',
+          left: x - UKURAN / 2,
+          top: y - UKURAN / 2,
+          transform: `scale(${skala}) rotate(${putar}deg)`,
+          opacity: opasitas,
+          filter: 'drop-shadow(0 2px 1.5px rgba(0,0,0,0.55))',
+        }}
+      >
+        <Simbol jenis={p.simbol} warna={p.warna} ukuran={UKURAN} />
+      </div>,
+    );
+  }
+
+  // label jumlah di bawah formasi (hilang saat buyar)
+  const [lx, ly] = latlonKeLayar(posisiPada(p.awal, p.segmen, t));
+  const labelMasuk = Math.min(
+    1,
+    spring({ frame: (t - p.tMulai - 0.8) * fps, fps, config: { damping: 14 } }),
+    p.tBuyar !== null ? Math.max(0, 1 - (t - p.tBuyar) / 0.6) : 1,
+  );
+  const tinggiFormasi = (baris * JARAK * 0.88) / 2 + 22;
+
+  return (
+    <div style={{ position: 'absolute', inset: 0 }}>
+      {simbol}
+      {p.label && labelMasuk > 0.01 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: lx,
+            top: ly + Math.abs(tinggiFormasi * Math.cos(rad)) + Math.abs((kolom * JARAK) / 2 * Math.sin(rad)),
+            transform: `translateX(-50%) scale(${0.85 + 0.15 * labelMasuk})`,
+            opacity: labelMasuk,
+            zIndex: 10, // di atas simbol pasukan mana pun (tapi di bawah papan tokoh)
+            whiteSpace: 'nowrap',
+            fontFamily: FONT.teks,
+            fontWeight: 700,
+            fontSize: 24,
+            color: '#2b2219',
+            background: '#f1e6cc',
+            border: '2px solid #2b2219',
+            borderLeft: `10px solid ${p.warna}`,
+            borderRadius: 4,
+            padding: '2px 12px 3px 10px',
+            boxShadow: '0 3px 6px rgba(0,0,0,0.45)',
+          }}
+        >
+          {p.label}
+        </div>
+      )}
+    </div>
+  );
+};

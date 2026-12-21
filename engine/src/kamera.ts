@@ -125,17 +125,21 @@ export function bingkaiKeKunci(
   titik: [number, number][],
   peta: { lebar: number; tinggi: number },
   layar: Layar,
-  margin = { x: 260, y: 150 },
+  // Atas lebih lega: papan tokoh berdiri ±300 px di atas titiknya. Bawah: label pasukan.
+  margin = { x: 260, atas: 320, bawah: 140 },
 ): { x: number; y: number; zoom: number } {
   const xs = titik.map((p) => p[0]), ys = titik.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const cover = Math.max(layar.lebar / peta.lebar, layar.tinggi / peta.tinggi);
   const lebarPandang = layar.lebar - 2 * margin.x;
-  const tinggiPandang = layar.tinggi - layar.pita - 2 * margin.y;
+  const tinggiPandang = layar.tinggi - layar.pita - margin.atas - margin.bawah;
   const skala = Math.min(lebarPandang / Math.max(1, x1 - x0), tinggiPandang / Math.max(1, y1 - y0));
   // Satu titik saja: pakai zoom sedang.
   const zoom = titik.length === 1 ? 2 : Math.min(6, Math.max(1, skala / cover));
-  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom };
+  // Geser pusat ke bawah agar sisa ruang atas (untuk papan) seimbang dengan bawah.
+  const skalaAkhir = cover * zoom;
+  const geserY = (margin.atas - margin.bawah) / 2 / skalaAkhir;
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - geserY, zoom };
 }
 
 /** Satu-satunya fungsi dunia -> layar. Semua yang menempel di peta lewat sini. */

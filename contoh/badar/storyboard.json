@@ -6,6 +6,7 @@
   "subtitle": true,
   "audio": { "narasi": "input/narasi.mp3", "musikDb": -18, "ducking": true },
   "srt": "input/subtitle.srt",
+  "logo": "input/logo.png",
 
   "kubu": {
     "muslim": { "warna": "#3f7a3a", "label": "Kaum Muslimin" },
@@ -17,7 +18,14 @@
   "tempat": {
     "madinah": { "nama": "Madinah", "latlon": [24.4672, 39.6111] },
     "badar": { "nama": "Badar", "latlon": [23.7333, 38.7667] },
-    "makkah": { "nama": "Makkah", "latlon": [21.4225, 39.8262] }
+    "makkah": { "nama": "Makkah", "latlon": [21.4225, 39.8262] },
+    "kemah-madinah": { "nama": "Perkemahan", "latlon": [24.36, 39.50] },
+    "dekat-badar": { "nama": "Selatan Badar", "latlon": [23.44, 38.90] },
+    "kemah-makkah": { "nama": "Perkemahan Quraisy", "latlon": [21.62, 39.62] }
+  },
+  "tokoh": {
+    "nabi": { "nama": "Muhammad ﷺ", "jenis": "nabi", "kubu": "muslim" },
+    "abujahal": { "nama": "Abu Jahal", "kubu": "quraisy", "keterangan": "Bani Makhzum" }
   },
 
   "adegan": [
@@ -25,22 +33,64 @@
       "id": "a01",
       "srt": [1, 2],
       "peta": "hijaz",
+      "pitaTanggal": "Ramadhan 2 H\nMaret 624 M",
       "kamera": [
         { "t": "awal", "bingkai": ["madinah", "badar", "makkah"] },
         { "t": "srt:2", "pusat": "madinah", "zoom": 2.2, "lama": 3 }
       ],
-      "label": [{ "tempat": "madinah" }, { "tempat": "badar" }, { "tempat": "makkah" }]
+      "label": [{ "tempat": "madinah" }, { "tempat": "badar" }, { "tempat": "makkah" }],
+      "tokoh": [{ "id": "nabi", "di": "kemah-madinah", "mulai": "srt:2" }],
+      "pasukan": [{ "kubu": "muslim", "jumlah": 313, "di": "kemah-madinah", "mulai": "srt:2+0.6" }]
     },
     {
       "id": "a02",
       "srt": [3, 4],
       "peta": "hijaz",
+      "pitaTanggal": "Ramadhan 2 H\nMaret 624 M",
       "kamera": [
         { "t": "awal", "pusat": "madinah", "zoom": 2.2 },
-        { "t": "srt:3", "pusat": "badar", "zoom": 2.6, "lama": 3 },
+        { "t": "srt:3", "pusat": "badar", "zoom": 2.4, "lama": 4 },
         { "t": "srt:4", "bingkai": ["badar", "makkah"], "lama": 2.5 }
       ],
-      "label": [{ "tempat": "madinah" }, { "tempat": "badar" }, { "tempat": "makkah", "mulai": "srt:4" }]
+      "label": [{ "tempat": "madinah" }, { "tempat": "badar" }, { "tempat": "makkah", "mulai": "srt:4" }],
+      "rute": [
+        { "dari": "madinah", "ke": "badar", "mulai": "srt:3", "lama": 3 },
+        { "dari": "makkah", "ke": "badar", "kubu": "quraisy", "mulai": "srt:4+0.4", "lama": 3, "lengkung": -0.12 }
+      ],
+      "tokoh": [
+        { "id": "nabi", "di": "kemah-madinah", "gerak": [{ "ke": "badar", "mulai": "srt:3+0.3", "lama": 4 }] },
+        { "id": "abujahal", "di": "kemah-makkah", "mulai": "srt:4", "gerak": [{ "ke": "dekat-badar", "mulai": "srt:4+1.2", "lama": 3.4 }] }
+      ],
+      "pasukan": [
+        { "kubu": "muslim", "jumlah": 313, "di": "kemah-madinah", "gerak": [{ "ke": "badar", "mulai": "srt:3", "lama": 4.5 }] },
+        {
+          "kubu": "quraisy", "jumlah": 1000, "simbol": "tombak", "di": "kemah-makkah", "mulai": "srt:4+0.2",
+          "gerak": [{ "ke": "dekat-badar", "mulai": "srt:4+1.0", "lama": 3.6 }]
+        }
+      ]
+    },
+    {
+      "id": "a03",
+      "srt": [5, 5],
+      "peta": "hijaz",
+      "pitaTanggal": "17 Ramadhan 2 H\n13 Maret 624 M",
+      "kamera": [
+        { "t": "awal", "bingkai": ["badar", "makkah"] },
+        { "t": "srt:5", "bingkai": ["badar", "dekat-badar"], "lama": 2 }
+      ],
+      "label": [{ "tempat": "badar" }],
+      "tokoh": [
+        { "id": "nabi", "di": "badar" },
+        { "id": "abujahal", "di": "dekat-badar", "geser": [190, 40] }
+      ],
+      "pasukan": [
+        { "kubu": "muslim", "jumlah": 313, "di": "badar", "gerak": [{ "ke": [23.69, 38.79], "mulai": "srt:5+0.8", "lama": 1.4 }] },
+        {
+          "kubu": "quraisy", "jumlah": 1000, "simbol": "tombak", "di": "dekat-badar",
+          "gerak": [{ "ke": [23.55, 38.85], "mulai": "srt:5+0.8", "lama": 1.4 }],
+          "buyar": "srt:5+2.6"
+        }
+      ]
     }
   ]
 }

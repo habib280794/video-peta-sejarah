@@ -30,15 +30,67 @@ export type Label = {
   mulai?: AcuanWaktu;
 };
 
+/** Satu langkah gerak: pindah ke `ke`, mulai pada `mulai`, selama `lama` detik (bawaan 3). */
+export type Gerak = { ke: Lokasi; mulai: AcuanWaktu; lama?: number };
+
+/** Kemunculan tokoh di adegan. */
+export type TokohAdegan = {
+  id: string; // kunci di `tokoh`
+  di: Lokasi;
+  mulai?: AcuanWaktu; // kapan papan muncul (bawaan: awal adegan)
+  gerak?: Gerak[];
+  glow?: boolean; // cahaya lembut (Nabi ﷺ selalu bercahaya)
+  geser?: [number, number]; // geser papan (px layar), mis. agar tidak bertumpuk
+};
+
+export type JenisSimbol = 'perisai' | 'bendera' | 'tombak' | 'orang' | 'unta' | 'tenda' | 'titik';
+
+export type PasukanAdegan = {
+  id?: string;
+  kubu: string;
+  jumlah: number; // angka sejarah; jumlah simbol di layar dibatasi
+  simbol?: JenisSimbol; // bawaan: perisai
+  di: Lokasi;
+  mulai?: AcuanWaktu;
+  gerak?: Gerak[];
+  buyar?: AcuanWaktu; // kalah: formasi buyar mulai saat ini
+  arah?: number; // putaran formasi (derajat); 0 = baris mendatar
+  label?: boolean | string; // label jumlah (bawaan: tampil)
+};
+
+export type RuteAdegan = {
+  dari: Lokasi;
+  ke: Lokasi;
+  via?: Lokasi[];
+  kubu?: string; // warna garis; bawaan putih kapur
+  mulai?: AcuanWaktu;
+  lama?: number; // durasi menggambar (bawaan 2.5)
+  lengkung?: number; // kelengkungan (bawaan 0.18; negatif = ke sisi lain)
+  jarak?: boolean; // label jarak (bawaan: tampil)
+};
+
 export type Adegan = {
   id: string;
   srt: [number, number];
   peta: string;
   kamera: KunciKamera[];
   label?: Label[];
+  /** Teks pita tanggal kiri atas; baris baru dengan "\n". */
+  pitaTanggal?: string;
+  tokoh?: TokohAdegan[];
+  pasukan?: PasukanAdegan[];
+  rute?: RuteAdegan[];
 };
 
 export type Tempat = { nama: string; latlon: [number, number] };
+
+export type Tokoh = {
+  nama: string;
+  jenis?: 'nabi' | 'tokoh';
+  kubu?: string;
+  keterangan?: string; // papan kecil di atas (kabilah/peran)
+  gambar?: string; // ikon sendiri (path di folder proyek); bawaan: siluet tanpa wajah
+};
 
 export type Storyboard = {
   versi: number;
@@ -52,6 +104,9 @@ export type Storyboard = {
   kubu?: Record<string, { warna: string; label: string }>;
   peta: { id: string; sumber: string; bbox: [number, number, number, number]; zoom?: number }[];
   tempat: Record<string, Tempat>;
+  tokoh?: Record<string, Tokoh>;
+  /** Logo transparan kanan bawah (path di folder proyek). */
+  logo?: string;
   adegan: Adegan[];
 };
 

@@ -71,7 +71,8 @@ export const LabelTempat: React.FC<{
   };
 
   return (
-    <div style={{ position: 'absolute', inset: 0, opacity: opasitas }}>
+    // zIndex: nama tempat di atas simbol pasukan, di bawah label pasukan & papan tokoh
+    <div style={{ position: 'absolute', inset: 0, opacity: opasitas, zIndex: 5 }}>
       {/* titik lokasi */}
       <div
         style={{

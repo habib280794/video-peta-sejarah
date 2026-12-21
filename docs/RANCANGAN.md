@@ -72,6 +72,23 @@ Contoh lengkap ada di `contoh/badar/storyboard.json` (dibuat di langkah berikutn
 - `pasukan[].jumlah` = angka sejarah; jumlah simbol di layar dibatasi (±40–80) dan angka asli tampil sebagai label.
 - `efek[].jedaNarasi` menyisipkan hening ke narasi; semua waktu sesudahnya bergeser otomatis.
 - Warna kubu ditetapkan sekali di `kubu` dan dipakai konsisten sepanjang video.
+- **Kamera mendahului narasi**: kunci `"t": "srt:N"` mulai bergerak `kameraMendahului` detik (bawaan 1) sebelum subtitle N dan tiba setelah `lama` detik (bawaan 2). Pergantian adegan juga maju 1 detik.
+
+Bagian per adegan (langkah 3):
+
+| Isian | Contoh | Keterangan |
+|---|---|---|
+| `pitaTanggal` | `"17 Ramadhan 2 H\n13 Maret 624 M"` | pita kiri atas; tidak dianimasikan ulang kalau sama dengan adegan sebelumnya |
+| `tokoh[]` | `{ "id": "nabi", "di": "badar", "gerak": [...], "geser": [190, 40] }` | papan di atas tiang; beberapa tokoh di tempat yang sama otomatis berjajar |
+| `pasukan[]` | `{ "kubu": "quraisy", "jumlah": 1000, "simbol": "tombak", "di": ..., "gerak": [...], "buyar": "srt:5+2.6" }` | simbol: perisai, bendera, tombak, orang, unta, tenda, titik |
+| `rute[]` | `{ "dari": "madinah", "ke": "badar", "via": [...], "kubu": "quraisy", "lengkung": -0.12 }` | panah tergambar perlahan + label jarak (km) |
+| `gerak[]` | `{ "ke": "badar", "mulai": "srt:3", "lama": 4 }` | dipakai tokoh & pasukan |
+
+Tingkat atas: `tokoh` (nama, `jenis: "nabi"`, kubu, keterangan, gambar), `logo`.
+Benda yang sudah tampil di adegan sebelumnya (peta sama) tidak dianimasikan muncul ulang.
+Urutan lapisan di peta: rute → simbol pasukan → nama tempat → label pasukan → papan tokoh.
+
+Batas yang diketahui: di peta regional, dua pasukan yang berjarak < ±30 km saling bertumpuk. Adegan pertempuran memakai peta detail (Sentinel-2 2016, menyusul).
 
 ## Kredit peta
 
