@@ -88,7 +88,14 @@ Tingkat atas: `tokoh` (nama, `jenis: "nabi"`, kubu, keterangan, gambar), `logo`.
 Benda yang sudah tampil di adegan sebelumnya (peta sama) tidak dianimasikan muncul ulang.
 Urutan lapisan di peta: rute → simbol pasukan → nama tempat → label pasukan → papan tokoh.
 
-Batas yang diketahui: dua pasukan yang berjarak < ±30 km tetap bertumpuk kalau kamera tidak didekatkan; dekatkan kamera (`bingkai`) dan mesin otomatis membuat peta detail.
+**Penata letak otomatis** (`engine/src/tataLetak.ts`, `keadaan.ts`):
+- Papan tokoh, formasi pasukan (+ labelnya) dan label jarak rute saling mendorong sampai tidak bertumpuk. Nama tempat dan pita tanggal menjadi penghalang tetap.
+- Papan tokoh yang berada di pasukan sekubunya **menempel di atas formasi itu**, sehingga keduanya ditata sebagai satu kelompok.
+- Pasukan boleh menimpa nama tempat, karena nama tempat digambar di atasnya. Papan tidak boleh.
+- Pasukan bergeser paling jauh 150 px dari lokasinya. Papan, pasukan dan label jarak dijaga tetap di dalam layar.
+- **Ukuran mengikuti skala peta**: saat kamera jauh (< ±2 px/km), formasi mengecil sampai 55% dan papan sampai 75%. Saat kamera dekat (> ±9 px/km), ukurannya penuh. Label teks selalu ukuran penuh.
+- Dihitung sebagai simulasi berurutan, 10 langkah per detik, sepanjang rangkaian adegan yang berbagi peta dasar. Setiap langkah mulai dari hasil sebelumnya, dengan pegas balik ke posisi asli, jadi susunan tidak meloncat. Frame di antaranya diinterpolasi.
+- `geser` di storyboard tetap bisa dipakai sebagai posisi awal papan.
 
 Bagian per adegan (mesin peta):
 

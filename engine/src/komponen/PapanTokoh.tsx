@@ -28,7 +28,20 @@ const EMAS = '#b8913f';
 const KREM = '#efe2c2';
 const TINTA = '#2b2219';
 
-export const PapanTokoh: React.FC<{ p: TokohSiap; t: number }> = ({ p, t }) => {
+/**
+ * Kotak papan di layar, relatif terhadap ujung bawah tiangnya yang sudah digeser (bx, by):
+ * papan berdiri TIANG px di atas titik itu. Untuk penata letak.
+ */
+export function kotakPapan(tokoh: Tokoh, adaBendera: boolean, s = 1): [number, number, number, number] {
+  const panjangKet = tokoh.keterangan ? panjangSetara(tokoh.keterangan) * 9.5 + 20 : 0;
+  const w = Math.max(LEBAR + 6, panjangKet);
+  const h = 152 + (tokoh.keterangan ? 29 : 0) + (adaBendera ? 28 : 0);
+  return [(-w / 2) * s, (w / 2) * s, (-TIANG - h) * s, -TIANG * s];
+}
+export { TIANG };
+
+/** skala: ukuran papan relatif (mengecil saat kamera jauh, lihat skalaBenda di Video.tsx). */
+export const PapanTokoh: React.FC<{ p: TokohSiap; t: number; skala?: number }> = ({ p, t, skala: s = 1 }) => {
   const { fps } = useVideoConfig();
   const { latlonKeLayar } = usePanggung();
   if (t < p.tMulai) return null;
@@ -68,7 +81,7 @@ export const PapanTokoh: React.FC<{ p: TokohSiap; t: number }> = ({ p, t }) => {
           x1={x}
           y1={y}
           x2={bx}
-          y2={y + (by - y) - TIANG * tiang}
+          y2={y + (by - y) - TIANG * s * tiang}
           stroke={TINTA}
           strokeWidth={3}
           strokeLinecap="round"
@@ -80,9 +93,9 @@ export const PapanTokoh: React.FC<{ p: TokohSiap; t: number }> = ({ p, t }) => {
         style={{
           position: 'absolute',
           left: bx,
-          top: by - TIANG,
+          top: by - TIANG * s,
           transformOrigin: '50% 100%',
-          transform: `translate(-50%, -100%) scale(${papan}) rotate(${goyang}deg)`,
+          transform: `translate(-50%, -100%) scale(${papan * s}) rotate(${goyang}deg)`,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',

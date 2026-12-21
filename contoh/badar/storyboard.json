@@ -72,7 +72,7 @@
       "label": [{ "tempat": "badar" }],
       "tokoh": [
         { "id": "nabi", "di": "badar" },
-        { "id": "abujahal", "di": "dekat-badar", "geser": [190, 40] }
+        { "id": "abujahal", "di": "dekat-badar" }
       ],
       "pasukan": [
         { "kubu": "muslim", "jumlah": 313, "di": "badar", "gerak": [{ "ke": [23.69, 38.79], "mulai": "srt:5+0.8", "lama": 1.4 }] },

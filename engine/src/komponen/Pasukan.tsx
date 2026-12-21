@@ -29,9 +29,40 @@ const JARAK = 31;
 
 export const jumlahSimbol = (jumlah: number) => Math.max(12, Math.min(72, Math.round(Math.sqrt(jumlah) * 2.2)));
 
-export const Pasukan: React.FC<{ p: PasukanSiap; t: number }> = ({ p, t }) => {
+/** Ukuran formasi + label di layar, relatif terhadap titik pusat pasukan (untuk penata letak). */
+export function kotakPasukan(jumlah: number, arah: number, label: string | null, s = 1): [number, number, number, number] {
+  const n = jumlahSimbol(jumlah);
+  const kolom = Math.ceil(Math.sqrt(n * 1.7));
+  const baris = Math.ceil(n / kolom);
+  const rad = (arah * Math.PI) / 180;
+  const w0 = ((kolom - 0.5) * JARAK + UKURAN) * s, h0 = ((baris - 1) * JARAK * 0.88 + UKURAN) * s;
+  const w = Math.abs(w0 * Math.cos(rad)) + Math.abs(h0 * Math.sin(rad));
+  const h = Math.abs(w0 * Math.sin(rad)) + Math.abs(h0 * Math.cos(rad));
+  let k: [number, number, number, number] = [-w / 2, w / 2, -h / 2, h / 2];
+  if (label) {
+    const atas = jarakLabel(kolom, baris, rad, s);
+    const lw = label.length * 13.5 + 40;
+    k = [Math.min(k[0], -lw / 2), Math.max(k[1], lw / 2), k[2], Math.max(k[3], atas + 38)];
+  }
+  return k;
+}
+
+const jarakLabel = (kolom: number, baris: number, rad: number, s: number) =>
+  Math.abs(((baris * JARAK * s * 0.88) / 2 + 22) * Math.cos(rad)) + Math.abs(((kolom * JARAK * s) / 2) * Math.sin(rad));
+
+/** skala: ukuran formasi relatif (mengecil saat kamera jauh, lihat skalaBenda di Video.tsx). */
+export const Pasukan: React.FC<{ p: PasukanSiap; t: number; geser?: [number, number]; skala?: number }> = ({
+  p,
+  t,
+  geser = [0, 0],
+  skala: s = 1,
+}) => {
   const { fps } = useVideoConfig();
-  const { latlonKeLayar } = usePanggung();
+  const { latlonKeLayar: llKeLayar } = usePanggung();
+  const latlonKeLayar = (ll: [number, number]): [number, number] => {
+    const [x, y] = llKeLayar(ll);
+    return [x + geser[0], y + geser[1]];
+  };
   if (t < p.tMulai) return null;
 
   const seed = [...p.kunci].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) | 0;
@@ -48,8 +79,8 @@ export const Pasukan: React.FC<{ p: PasukanSiap; t: number }> = ({ p, t }) => {
     const r = Math.floor(i / kolom), c = i % kolom;
     const diBarisIni = r === baris - 1 ? n - r * kolom : kolom;
     // grid dengan baris selang-seling sedikit bergeser + ketidakrapian kecil
-    let ox = (c - (diBarisIni - 1) / 2 + (r % 2 ? 0.25 : -0.25)) * JARAK + (acak(seed, i) - 0.5) * 5;
-    let oy = (r - (baris - 1) / 2) * JARAK * 0.88 + (acak(seed, i + 999) - 0.5) * 5;
+    let ox = ((c - (diBarisIni - 1) / 2 + (r % 2 ? 0.25 : -0.25)) * JARAK + (acak(seed, i) - 0.5) * 5) * s;
+    let oy = ((r - (baris - 1) / 2) * JARAK * 0.88 + (acak(seed, i + 999) - 0.5) * 5) * s;
     [ox, oy] = [ox * cos - oy * sin, ox * sin + oy * cos];
 
     // barisan belakang tertinggal sedikit saat bergerak
@@ -68,7 +99,7 @@ export const Pasukan: React.FC<{ p: PasukanSiap; t: number }> = ({ p, t }) => {
       const u = t - p.tBuyar - acak(seed, i + 3) * 0.25;
       if (u > 0) {
         const sudut = acak(seed, i + 11) * Math.PI * 2;
-        const jauh = 60 + acak(seed, i + 13) * 150;
+        const jauh = (60 + acak(seed, i + 13) * 150) * s;
         const k = 1 - Math.exp(-u * 2.4);
         x += Math.cos(sudut) * jauh * k + ox * 0.6 * k;
         y += Math.sin(sudut) * jauh * k + oy * 0.6 * k;
@@ -85,7 +116,7 @@ export const Pasukan: React.FC<{ p: PasukanSiap; t: number }> = ({ p, t }) => {
           position: 'absolute',
           left: x - UKURAN / 2,
           top: y - UKURAN / 2,
-          transform: `scale(${skala}) rotate(${putar}deg)`,
+          transform: `scale(${skala * s}) rotate(${putar}deg)`,
           opacity: opasitas,
           filter: 'drop-shadow(0 2px 1.5px rgba(0,0,0,0.55))',
         }}
@@ -102,7 +133,6 @@ export const Pasukan: React.FC<{ p: PasukanSiap; t: number }> = ({ p, t }) => {
     spring({ frame: (t - p.tMulai - 0.8) * fps, fps, config: { damping: 14 } }),
     p.tBuyar !== null ? Math.max(0, 1 - (t - p.tBuyar) / 0.6) : 1,
   );
-  const tinggiFormasi = (baris * JARAK * 0.88) / 2 + 22;
 
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
@@ -112,7 +142,7 @@ export const Pasukan: React.FC<{ p: PasukanSiap; t: number }> = ({ p, t }) => {
           style={{
             position: 'absolute',
             left: lx,
-            top: ly + Math.abs(tinggiFormasi * Math.cos(rad)) + Math.abs((kolom * JARAK) / 2 * Math.sin(rad)),
+            top: ly + jarakLabel(kolom, baris, rad, s),
             transform: `translateX(-50%) scale(${0.85 + 0.15 * labelMasuk})`,
             opacity: labelMasuk,
             zIndex: 10, // di atas simbol pasukan mana pun (tapi di bawah papan tokoh)

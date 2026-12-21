@@ -5,7 +5,7 @@ import React, { useMemo } from 'react';
 import { interpolate, spring, useVideoConfig } from 'remotion';
 import { usePanggung } from './Panggung';
 import { jarakKm, latlonKePiksel, xKeBujur, yKeLintang, type MetaPeta } from '../proyeksi';
-import { keLayar } from '../kamera';
+import { keLayar, type Kamera, type Layar } from '../kamera';
 import { FONT, WARNA } from '../tema';
 
 export type RuteSiap = {
@@ -52,19 +52,42 @@ function lintasan(titik: [number, number][], meta: MetaPeta, lengkung: number): 
   return hasil;
 }
 
-export const Rute: React.FC<{ r: RuteSiap; t: number }> = ({ r, t }) => {
+function panjangKm(jalur: [number, number][], meta: MetaPeta) {
+  let total = 0;
+  for (let i = 1; i < jalur.length; i++) {
+    const a: [number, number] = [yKeLintang(jalur[i - 1][1] + meta.asalY, meta.zoom), xKeBujur(jalur[i - 1][0] + meta.asalX, meta.zoom)];
+    const b: [number, number] = [yKeLintang(jalur[i][1] + meta.asalY, meta.zoom), xKeBujur(jalur[i][0] + meta.asalX, meta.zoom)];
+    total += jarakKm(a, b);
+  }
+  return total;
+}
+
+const UKURAN_JARAK = 44;
+
+/** Posisi & ukuran label jarak di layar (pusat label), juga dipakai penata letak. */
+export function labelJarak(r: RuteSiap, meta: MetaPeta, kam: Kamera, layar: Layar) {
+  const jalur = lintasan(r.titik, meta, r.lengkung);
+  const tengah = jalur[Math.floor(jalur.length / 2)];
+  const sebelah = jalur[Math.floor(jalur.length / 2) + 1];
+  const [mx, my] = keLayar(kam, layar, tengah[0], tengah[1]);
+  const [sx, sy] = keLayar(kam, layar, sebelah[0], sebelah[1]);
+  const nx = -(sy - my), ny = sx - mx;
+  const nl = Math.hypot(nx, ny) || 1;
+  const sisi = r.lengkung >= 0 ? -1 : 1;
+  const teks = `± ${Math.max(5, Math.round(panjangKm(jalur, meta) / 5) * 5)} km`;
+  return {
+    x: mx + (nx / nl) * 46 * sisi,
+    y: my + (ny / nl) * 46 * sisi,
+    teks,
+    lebar: teks.length * UKURAN_JARAK * 0.42 + 10,
+    tinggi: UKURAN_JARAK * 1.15,
+  };
+}
+
+export const Rute: React.FC<{ r: RuteSiap; t: number; geserLabel?: [number, number] }> = ({ r, t, geserLabel = [0, 0] }) => {
   const { fps } = useVideoConfig();
   const { kam, layar, meta } = usePanggung();
   const jalur = useMemo(() => lintasan(r.titik, meta, r.lengkung), [r.titik, meta, r.lengkung]);
-  const km = useMemo(() => {
-    let total = 0;
-    for (let i = 1; i < jalur.length; i++) {
-      const a: [number, number] = [yKeLintang(jalur[i - 1][1] + meta.asalY, meta.zoom), xKeBujur(jalur[i - 1][0] + meta.asalX, meta.zoom)];
-      const b: [number, number] = [yKeLintang(jalur[i][1] + meta.asalY, meta.zoom), xKeBujur(jalur[i][0] + meta.asalX, meta.zoom)];
-      total += jarakKm(a, b);
-    }
-    return total;
-  }, [jalur, meta]);
 
   if (t < r.tMulai) return null;
   const maju = interpolate(t, [r.tMulai, r.tMulai + r.lama], [0, 1], {
@@ -81,17 +104,11 @@ export const Rute: React.FC<{ r: RuteSiap; t: number }> = ({ r, t }) => {
   const sudut = (Math.atan2(uy - vy, ux - vx) * 180) / Math.PI;
   const warna = r.warna ?? WARNA.kapur;
 
-  // label jarak di tengah lintasan, sedikit menjauh dari garis
-  const tengah = jalur[Math.floor(jalur.length / 2)];
-  const sebelah = jalur[Math.floor(jalur.length / 2) + 1];
-  const [mx, my] = keLayar(kam, layar, tengah[0], tengah[1]);
-  const [sx, sy] = keLayar(kam, layar, sebelah[0], sebelah[1]);
-  const nx = -(sy - my), ny = sx - mx;
-  const nl = Math.hypot(nx, ny) || 1;
-  const sisi = r.lengkung >= 0 ? -1 : 1;
-  const lx = mx + (nx / nl) * 46 * sisi, ly = my + (ny / nl) * 46 * sisi;
+  // label jarak di tengah lintasan, sedikit menjauh dari garis (digeser penata letak bila menabrak)
+  const lj = labelJarak(r, meta, kam, layar);
+  const lx = lj.x + geserLabel[0], ly = lj.y + geserLabel[1];
   const labelMasuk = r.jarak ? spring({ frame: (t - r.tMulai - r.lama) * fps, fps, config: { damping: 13 } }) : 0;
-  const teksJarak = `± ${Math.max(5, Math.round(km / 5) * 5)} km`;
+  const teksJarak = lj.teks;
 
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
@@ -111,8 +128,9 @@ export const Rute: React.FC<{ r: RuteSiap; t: number }> = ({ r, t }) => {
             left: lx,
             top: ly,
             transform: `translate(-50%, -50%) scale(${labelMasuk})`,
+            zIndex: 15, // di atas pasukan, di bawah papan tokoh
             fontFamily: FONT.kapur,
-            fontSize: 44,
+            fontSize: UKURAN_JARAK,
             color: warna,
             whiteSpace: 'nowrap',
             textShadow: '0 2px 6px rgba(30,20,10,0.85)',
