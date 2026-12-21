@@ -1,0 +1,97 @@
+# Rancangan video-peta-sejarah
+
+Dokumen ini mencatat keputusan yang sudah disetujui. Kode mengikuti dokumen ini; kalau ada perubahan, dokumen ini diperbarui dulu.
+
+## Tujuan
+
+Input: audio narasi (mp3/wav) + subtitle `.srt` bertimestamp.
+Output: video MP4 jadi (1920×1080, 30 fps), tanpa edit manual.
+
+Mesin: **Remotion** (React). Semua alat bantu ditulis dengan **Node/TypeScript** (tanpa Python). Olah gambar peta: `sharp` (+ `geotiff` bila perlu).
+
+## Struktur repo
+
+```
+skill/        SKILL.md (sutradara) + references/ (gaya, storyboard, kamera, audio, lisensi)
+engine/       template proyek Remotion
+  src/komponen/  Panggung, Pasukan, PapanTokoh, Gelembung, PanelKertas, PitaTanggal,
+                 LabelTempat, Rute, Malam, Kilat, Subtitle, Logo, KreditPeta
+  src/simbol/    perisai, bendera, tombak, orang, unta, tenda, titik
+  src/kamera.ts  log-zoom + drift
+  src/proyeksi.ts lintang-bujur → piksel
+  src/tema.ts    warna & font
+alat/         srt.ts, peta.ts, validasi.ts, audio.ts, cek.ts, buat.ts
+contoh/badar/ storyboard + SRT pendek untuk uji
+proyek/       (tidak di-commit) satu folder per video
+```
+
+## Alur
+
+1. Baca SRT → JSON.
+2. Claude menyusun `storyboard.json` dari isi narasi (koordinat tempat dicari dan dicatat sumbernya).
+3. (Opsional) **berhenti untuk review storyboard** oleh pengguna.
+4. Siapkan peta: unduh → potong per bbox → grading sepia.
+5. Render Remotion (gambar saja).
+6. Audio: narasi loudnorm, musik + ducking, SFX, jeda kilat → mix.
+7. Gabung video + audio, loudnorm akhir.
+8. Cek: beberapa frame, durasi, loudness, frame hitam.
+9. Serahkan MP4 + `kredit.txt`.
+
+## Skema storyboard.json (disetujui)
+
+Contoh lengkap ada di `contoh/badar/storyboard.json` (dibuat di langkah berikutnya). Inti aturannya:
+
+- **Waktu mengacu ke SRT**: `"srt:3"` = awal subtitle ke-3; `"srt:4+1.0"` = 1 detik sesudahnya; `"awal"` / `"akhir"` = batas adegan.
+- `adegan[].srt: [dari, sampai]` menentukan rentang adegan.
+- `pasukan[].jumlah` = angka sejarah; jumlah simbol di layar dibatasi (±40–80) dan angka asli tampil sebagai label.
+- `efek[].jedaNarasi` menyisipkan hening ke narasi; semua waktu sesudahnya bergeser otomatis.
+- Warna kubu ditetapkan sekali di `kubu` dan dipakai konsisten sepanjang video.
+
+## Kredit peta
+
+- Kredit kecil **tampil di pojok layar selama peta tampil**, sesuai sumber peta adegan itu (komponen `KreditPeta`).
+- Kredit lengkap juga di akhir video dan di `kredit.txt`.
+
+## Sumber peta & lisensi
+
+| Sumber | Dipakai untuk | Lisensi | Kredit |
+|---|---|---|---|
+| Natural Earth II | peta regional | domain publik | "Natural Earth" (sukarela, tetap dicantumkan) |
+| AWS Terrain Tiles (terrarium) | relief / bayangan bukit, zoom dekat | bebas dengan atribusi | "Terrain Tiles: Mapzen/Tilezen, SRTM, GMTED, ETOPO1" |
+| EOX Sentinel-2 cloudless **2016** | citra zoom dekat | CC BY 4.0 (hanya edisi 2016; 2018+ NC) | "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)" |
+| OpenStreetMap | nama/koordinat tempat | ODbL | "© OpenStreetMap contributors" |
+
+Dilarang: Google Maps/Earth, Bing, Esri, Mapbox, Maxar, Planet, foto berita, citra buatan AI.
+Setiap unduhan dicatat (URL, tanggal) di `proyek/<nama>/peta/manifest.jsonl`.
+Tanpa garis batas negara modern (tidak relevan untuk abad ke-7).
+
+## Pengamatan video referensi ("13 Maret 624", Celoteh Sejarah, 28 menit)
+
+Dipakai sebagai acuan tata bahasa visual, bukan untuk disalin.
+
+- **Peta**: dua lapis. Peta relief regional (darat cokelat-oranye, laut biru dengan nama laut besar gaya kapur), dan citra dekat lembah Badar (abu-abu kecokelatan, lereng berbayang). Kota = titik hitam + nama putih gaya kapur dengan bayangan lembut.
+- **Kamera**: hampir selalu bergerak; zoom besar dari regional ke lembah; potongan antar-lokasi pendek.
+- **Papan tokoh**: bendera kecil di atas (hijau untuk kaum Muslimin), papan krem berbingkai emas, siluet tanpa wajah (sahabat & lawan) atau kaligrafi dalam lingkaran (Nabi ﷺ), nama dua baris huruf kapital serif. Papan berdiri di atas **tiang tipis yang menunjuk titik lokasi** di peta. Label kecil abu-abu di atas papan (kabilah/peran).
+- **Pasukan**: grid lingkaran padat hijau vs merah; saat bentrok kedua formasi bertemu di satu garis; kalah = berkurang/buyar.
+- **Gelembung dialog**: oval abu-abu muda, garis tepi gelap, ekor ke tokoh, huruf tangan.
+- **Panel kertas**: kertas sobek/perkamen (ayat Arab + terjemah), gulungan untuk daftar, bagan silsilah dengan sorotan.
+- **Pita tanggal**: pita krem kiri atas, dua baris ("MARCH 13, 624 / 17 RAMADAN 2H").
+- **Logo**: lingkaran semi-transparan kanan bawah.
+- **Rute**: panah lengkung putih + label jarak ("15 km").
+- **Malam**: layar gelap, lingkaran terang lembut di sekitar subjek.
+- **Cahaya**: pilar cahaya putih dari atas (momen pertolongan), glow putih di kaligrafi Nabi ﷺ.
+- **Ikon tempat**: tenda (Arisy) dengan bendera, Ka'bah, sumur.
+- **Subtitle**: tidak ada yang tertanam di video.
+- **Audio**: −13.5 LUFS terintegrasi, LRA 4.4 LU (rata). Target kita: −16 LUFS.
+
+## Teknik yang dipinjam dari lemo-opuscar
+
+Kode lemo-opuscar berlisensi MIT (boleh dipakai dengan atribusi); dokumen `.md`-nya CC BY-NC (tidak disalin, hanya idenya).
+
+- Gambar adalah fungsi waktu: deterministik, tanpa `Math.random()` tanpa seed.
+- Satu fungsi dunia → layar; semua efek yang mengikuti subjek lewat fungsi itu.
+- Kamera: jarak/zoom diinterpolasi di ruang log, kunci monoton-kubik, saat diam tetap drift 2–5 %.
+- Ubin peta: rumus tile XY Web Mercator, mosaik per bbox, unduhan dicatat.
+- Subtitle: tahan ≥ maks(1,8 s, durasi ucapan + 0,6 s); satu baris, tidak dibungkus.
+- Mix: narasi dikompres; musik turun saat narasi bicara; loudnorm dua lintasan + limiter true-peak ≤ −1 dBTP.
+- Review: lembar kontak tiap 1–2 s, cek loudness (`ebur128`), cek frame hitam (`blackdetect`).
