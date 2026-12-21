@@ -2,7 +2,9 @@
 // dan daftar benda untuk penata letak. Fungsi murni (tanpa React), supaya bisa dihitung
 // untuk waktu mana pun: dipakai Video.tsx untuk frame ini, dan oleh penata letak berkelanjutan
 // untuk mensimulasikan waktu-waktu sebelumnya.
-import type { AcuanWaktu, Gerak, PropsVideo } from './tipe';
+import type { AcuanWaktu, Efek, Gerak, PropsVideo } from './tipe';
+import { acak } from './gerak';
+import type { EfekSiap } from './komponen/Efek';
 import { hitungKamera, keLayar, type Layar } from './kamera';
 import { buatKeLatlon, kunciAdegan } from './kameraAdegan';
 import { latlonKePiksel, meterPerPiksel, yKeLintang } from './proyeksi';
@@ -207,11 +209,51 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
     };
   });
 
-  // ---------- benda untuk penata letak ----------
   const llKeLayar = (ll: [number, number]) => {
     const [px, py] = latlonKePiksel(ll, meta);
     return keLayar(kam, layar, px, py);
   };
+
+  // ---------- efek ----------
+  // Malam/hujan menyambung tanpa kedip bila adegan sebelum/sesudahnya punya efek sejenis
+  // yang berlangsung sampai batas adegan.
+  const lanjutDari = (a: (typeof sb.adegan)[number] | undefined, jenis: Efek['jenis'], sisi: 'mulai' | 'selesai') =>
+    !!a?.efek?.some((e) => e.jenis === jenis && e[sisi] === undefined);
+  const benih = [...adegan.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+  const efekSiap: EfekSiap[] = (adegan.efek ?? []).map((e, j) => {
+    const t0 = e.mulai !== undefined ? keDetik(e.mulai, subtitle, r) : r.mulai;
+    const bacaan = e.jenis === 'gelembung' ? Math.max(2.5, 1 + e.teks.length * 0.06) : 0;
+    const t1 = e.selesai !== undefined ? keDetik(e.selesai, subtitle, r) : bacaan ? t0 + bacaan : r.selesai;
+    const dasar = {
+      t0,
+      t1,
+      masukLanjut: e.mulai === undefined && lanjutDari(sb.adegan[iAktif - 1], e.jenis, 'selesai'),
+      keluarLanjut: e.selesai === undefined && lanjutDari(sb.adegan[iAktif + 1], e.jenis, 'mulai'),
+      benih: benih + j * 7919,
+    };
+    switch (e.jenis) {
+      case 'malam':
+        return { ...dasar, jenis: 'malam', xy: e.di ? llKeLayar(keLatlon(e.di)) : null, kekuatan: e.kekuatan ?? 1 };
+      case 'hujan': {
+        let kilat: number[] = [];
+        if (Array.isArray(e.kilat)) kilat = e.kilat.map((w) => keDetik(w, subtitle, r));
+        else if (e.kilat) {
+          // sambaran ber-seed: pertama ±1,2 s setelah mulai, lalu tiap 3,5–7 s
+          for (let w = t0 + 1.2 + acak(dasar.benih, 1) * 1.5, n = 2; w < t1 - 0.5; w += 3.5 + acak(dasar.benih, n++) * 3.5)
+            kilat.push(w);
+        }
+        return { ...dasar, jenis: 'hujan', kilat, deras: e.deras ?? 0.6 };
+      }
+      case 'cahaya':
+        return { ...dasar, jenis: 'cahaya', xy: llKeLayar(keLatlon(e.di)) };
+      case 'gelembung':
+        return { ...dasar, jenis: 'gelembung', tokoh: e.tokoh, teks: e.teks };
+      case 'panel':
+        return { ...dasar, jenis: 'panel', judul: e.judul, arab: e.arab, teks: e.teks, posisi: e.posisi ?? 'tengah' };
+    }
+  });
+
+  // ---------- benda untuk penata letak ----------
   // Papan, pasukan & label jarak dijaga tetap di dalam layar selama titiknya terlihat; bobotnya turun
   // mulus saat titik mendekati/keluar tepi layar (supaya tidak menempel di tepi lalu melompat).
   const tinggiTerlihat = layar.tinggi - layar.pita;
@@ -308,7 +350,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
     iAktif, adegan, r, wilayah, meta, kam, sebelum,
     opKuno, opModern, tarikanBatas, tahunWilayah, opWilayah, kredit,
     infoLabel, kotakTerpakai, kotaModern, pita, pitaSejak,
-    ruteSiap, pasukanSiap, tokohSiap, skalaPasukan, skalaPapan, benda,
+    ruteSiap, pasukanSiap, tokohSiap, skalaPasukan, skalaPapan, benda, efekSiap, llKeLayar,
   };
 }
 

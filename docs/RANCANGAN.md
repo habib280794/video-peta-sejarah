@@ -29,7 +29,7 @@ npm run studio                           buka Remotion Studio (pratinjau)
 - **Subtitle nyala** sebagai bawaan (`"subtitle": false` untuk mematikan per video): satu baris di pita bawah, tidak dibungkus; kalimat terlalu panjang dipecah jadi dua cue. Kamera memusatkan subjek di area **di atas** pita; label peta memudar sebelum masuk pita.
 - **Papan tokoh di atas tiang** tipis yang menunjuk titik lokasi.
 - **Label jarak** pada rute (dihitung dari koordinat, lingkaran besar).
-- **Pilar cahaya** sebagai efek (momen pertolongan).
+- **Efek per adegan** (`efek`): malam (lingkaran terang di subjek), hujan + kilat (acak ber-seed), pilar cahaya (momen pertolongan), gelembung bicara (ekor ke papan tokoh hasil penata letak), panel kertas (ayat + terjemah, peta meredup). Malam/hujan menyambung antaradegan tanpa kedip.
 - **Kredit peta** kecil di kanan atas selama peta tampil.
 - **Kamera `bingkai`**: kunci kamera boleh berisi daftar tempat yang harus terlihat; pusat & zoom dihitung otomatis. Disarankan untuk storyboard yang disusun Claude (tidak perlu menebak angka zoom).
 - Peta regional sebaiknya melebar (rasio ≥ 1.5); alat peta memberi peringatan kalau tidak.
@@ -42,8 +42,8 @@ Satu `package.json` di akar repo (cukup sekali `npm install` untuk engine dan al
 SKILL.md      petunjuk sutradara untuk Claude (folder repo = folder skill)
 referensi/    storyboard.md (skema), gaya.md (visual & adab), sumber.md (lisensi & koordinat)
 engine/       template proyek Remotion
-  src/komponen/  Panggung, Pasukan, PapanTokoh, Gelembung, PanelKertas, PitaTanggal,
-                 LabelTempat, Rute, Malam, Kilat, Subtitle, Logo, KreditPeta
+  src/komponen/  Panggung, Pasukan, PapanTokoh, PitaTanggal, Efek (malam, hujan+kilat,
+                 cahaya, gelembung, panel), LabelTempat, Rute, Subtitle, Logo, KreditPeta
   src/simbol/    perisai, bendera, tombak, orang, unta, tenda, titik
   src/kamera.ts  log-zoom + drift
   src/proyeksi.ts lintang-bujur → piksel

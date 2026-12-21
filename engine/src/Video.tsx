@@ -22,6 +22,7 @@ import { Pasukan } from './komponen/Pasukan';
 import { PapanTokoh } from './komponen/PapanTokoh';
 import { PitaTanggal } from './komponen/PitaTanggal';
 import { Logo } from './komponen/Logo';
+import { Cahaya, Gelembung, Hujan, Malam, Panel } from './komponen/Efek';
 
 muatFont();
 
@@ -121,11 +122,24 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
           );
         })}
       </Panggung>
+      {/* suasana: malam menggelapkan peta & isinya, cahaya menembus gelap, hujan paling depan */}
+      {k.efekSiap.map((e, j) => (e.jenis === 'malam' ? <Malam key={`malam-${j}`} e={e} t={t} /> : null))}
+      {k.efekSiap.map((e, j) => (e.jenis === 'cahaya' ? <Cahaya key={`cahaya-${j}`} e={e} t={t} layar={layar} /> : null))}
+      {k.efekSiap.map((e, j) => (e.jenis === 'hujan' ? <Hujan key={`hujan-${j}`} e={e} t={t} layar={layar} /> : null))}
       {/* vignette, sapuan sepia, grain: di atas peta & isinya, di bawah teks antarmuka */}
       <FilmTua />
+      {k.efekSiap.map((e, j) => {
+        if (e.jenis !== 'gelembung') return null;
+        const b = k.benda.find((x) => x.id === `tokoh-${e.tokoh}`);
+        if (!b) return null;
+        const [gx, gy] = geserDari(b.id);
+        const papan: [number, number, number, number] = [b.kotak[0] + gx, b.kotak[1] + gx, b.kotak[2] + gy, b.kotak[3] + gy];
+        return <Gelembung key={`gelembung-${j}`} e={e} t={t} papan={papan} layar={layar} />;
+      })}
       {k.pita && <PitaTanggal teks={k.pita} sejak={k.pitaSejak} />}
       <KreditPeta kredit={k.kredit} />
       {sb.logo && <Logo src={sb.logo} pita={layar.pita} />}
+      {k.efekSiap.map((e, j) => (e.jenis === 'panel' ? <Panel key={`panel-${j}`} e={e} t={t} layar={layar} /> : null))}
       {pakaiSubtitle && <Subtitle cues={cues} t={t} tinggiPita={layar.pita} />}
     </AbsoluteFill>
   );

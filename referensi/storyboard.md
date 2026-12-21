@@ -137,6 +137,34 @@ Teks kiri atas, baris baru dengan `\n`. Tulis tanggal Hijriah dan Masehi bila di
 Panah tergambar perlahan + label jarak ("± 155 km", dihitung dari lintasan). `via` = titik antara
 (jalur sungguhan lebih baik daripada garis lurus bila diketahui). `lengkung` negatif = melengkung ke sisi lain.
 
+### Efek (`efek`)
+Daftar efek per adegan. Setiap efek boleh punya `mulai`/`selesai` (acuan waktu); bawaan = seluruh adegan.
+
+```json
+"efek": [
+  { "jenis": "malam", "di": "badar", "kekuatan": 0.9 },
+  { "jenis": "hujan", "kilat": true, "deras": 0.6 },
+  { "jenis": "cahaya", "di": [23.73, 38.78], "mulai": "srt:14", "selesai": "srt:15+2" },
+  { "jenis": "gelembung", "tokoh": "abujahal", "teks": "Kita tidak akan pulang sebelum sampai di Badar!", "mulai": "srt:7" },
+  { "jenis": "panel", "arab": "إِذْ تَسْتَغِيثُونَ رَبَّكُمْ فَاسْتَجَابَ لَكُمْ", "teks": "(Ingatlah) ketika kamu memohon pertolongan kepada Tuhanmu, lalu Dia mengabulkan …", "judul": "QS. Al-Anfal: 9", "mulai": "srt:12", "selesai": "srt:13" }
+]
+```
+
+| Jenis | Isian | Keterangan |
+|---|---|---|
+| `malam` | `di` (subjek yang tetap diterangi), `kekuatan` 0–1 | layar gelap kebiruan; tanpa `di` = gelap merata |
+| `hujan` | `kilat`: `true` (sambaran acak tiap 3,5–7 s) atau daftar waktu; `deras` 0–1 | hujan miring + layar agak gelap + kilatan & petir |
+| `cahaya` | `di` (wajib) | pilar cahaya dari langit + butir cahaya turun; momen pertolongan |
+| `gelembung` | `tokoh` (harus ada di `tokoh` adegan yang sama), `teks` ≤ 140 huruf | balon bicara di samping papan tokoh; lama bawaan sesuai panjang teks (≥ 2,5 s) |
+| `panel` | `arab`, `teks` (terjemah), `judul` (mis. nama surat & ayat), `posisi` tengah/kiri/kanan | kertas perkamen bertepi sobek; peta di belakang meredup. Beri `selesai` sesuai lama narasi membacanya |
+
+- `malam`/`hujan` yang ditulis lagi di adegan berikutnya tanpa `mulai`/`selesai` menyambung tanpa
+  berkedip — tulis di setiap adegan yang masih malam/hujan.
+- Teks Arab ayat **salin persis** dari sumber mushaf yang tepercaya; jangan mengetik ulang dari ingatan.
+  Terjemah dari terjemahan resmi (mis. Kemenag) dan sebutkan surat:ayat di `judul`.
+- Gelembung hanya untuk ucapan yang memang dikutip narasi; jangan menaruh ucapan pada Nabi ﷺ
+  kecuali narasi mengutip hadis/riwayatnya.
+
 ### Lokasi
 Di mana pun lokasi diminta: id tempat (`"badar"`) atau koordinat `[lintang, bujur]`
 (untuk posisi kecil tanpa label, mis. titik bentrok).

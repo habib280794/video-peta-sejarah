@@ -57,8 +57,19 @@ Konsisten sepanjang video; pihak utama (biasanya kaum Muslimin) hijau `#3f7a3a`;
 - Wilayah kekuasaan (`wilayah`) untuk adegan yang membicarakan kekuasaan/perbatasan; jangan dipasang
   terus-menerus bila tidak dibicarakan (membuat peta ramai).
 
+## Efek: kapan dipakai
+
+- **malam**: hanya bila narasi menyebut malam (perjalanan malam, malam sebelum perang). Beri `di` pada
+  subjek supaya tetap terlihat.
+- **hujan** + kilat: bila narasi menyebut hujan/badai (mis. hujan malam sebelum Badar). Kilat jangan
+  berlebihan; `true` sudah cukup jarang.
+- **cahaya**: momen pertolongan/turunnya malaikat/doa yang dikabulkan — paling banyak satu-dua kali
+  per video supaya tetap istimewa.
+- **gelembung**: kutipan ucapan pendek yang dibacakan narasi (≤ 140 huruf; ringkas bila perlu).
+- **panel**: ayat/hadis yang dibacakan narasi; tampil selama dibacakan. Peta di belakang tetap bergerak
+  pelan. Jangan menumpuk panel dengan gelembung.
+
 ## Yang belum didukung mesin (jangan dijanjikan)
 
-Gelembung dialog, panel kertas (ayat/silsilah), efek malam, kilat/hujan, pilar cahaya, ikon tempat
-(tenda, Ka'bah, sumur), citra satelit dekat. Bila narasi sangat membutuhkannya, visualkan dengan yang
-ada (label, tokoh, kamera) dan catat sebagai usulan untuk pengguna.
+Panel silsilah/daftar bergulung, ikon tempat (tenda, Ka'bah, sumur), citra satelit dekat. Bila narasi
+sangat membutuhkannya, visualkan dengan yang ada dan catat sebagai usulan untuk pengguna.

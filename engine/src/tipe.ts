@@ -71,6 +71,31 @@ export type RuteAdegan = {
 
 export type ModePeta = 'kuno' | 'modern';
 
+/**
+ * Efek per adegan. `mulai` bawaan = awal adegan; `selesai` bawaan = akhir adegan
+ * (gelembung: secukupnya untuk dibaca). Malam/hujan yang berlanjut ke adegan berikutnya
+ * (ditulis lagi di adegan itu tanpa `mulai`) menyambung tanpa berkedip.
+ */
+export type Efek =
+  /** Layar gelap kebiruan; `di` = subjek yang tetap diterangi lingkaran cahaya lembut. */
+  | { jenis: 'malam'; di?: Lokasi; kekuatan?: number; mulai?: AcuanWaktu; selesai?: AcuanWaktu }
+  /** Hujan; `kilat`: true = sambaran sesekali, atau daftar waktu sambaran. */
+  | { jenis: 'hujan'; kilat?: boolean | AcuanWaktu[]; deras?: number; mulai?: AcuanWaktu; selesai?: AcuanWaktu }
+  /** Pilar cahaya dari langit ke satu titik (momen pertolongan). */
+  | { jenis: 'cahaya'; di: Lokasi; mulai?: AcuanWaktu; selesai?: AcuanWaktu }
+  /** Gelembung bicara milik tokoh yang tampil di adegan ini. */
+  | { jenis: 'gelembung'; tokoh: string; teks: string; mulai?: AcuanWaktu; selesai?: AcuanWaktu }
+  /** Panel kertas: ayat/hadis (arab) + terjemah (teks), atau catatan. */
+  | {
+      jenis: 'panel';
+      judul?: string;
+      arab?: string;
+      teks?: string;
+      posisi?: 'tengah' | 'kiri' | 'kanan';
+      mulai?: AcuanWaktu;
+      selesai?: AcuanWaktu;
+    };
+
 export type Adegan = {
   id: string;
   srt: [number, number];
@@ -92,6 +117,7 @@ export type Adegan = {
   tokoh?: TokohAdegan[];
   pasukan?: PasukanAdegan[];
   rute?: RuteAdegan[];
+  efek?: Efek[];
 };
 
 /** Tempat (gazetteer data/tempat.json, bisa ditimpa/ditambah di storyboard). */

@@ -100,6 +100,51 @@ const Adegan = z
           .strict(),
       )
       .optional(),
+    efek: z
+      .array(
+        z.discriminatedUnion('jenis', [
+          z
+            .object({
+              jenis: z.literal('malam'),
+              di: Lokasi.optional(),
+              kekuatan: z.number().min(0).max(1).optional(),
+              mulai: Waktu.optional(),
+              selesai: Waktu.optional(),
+            })
+            .strict(),
+          z
+            .object({
+              jenis: z.literal('hujan'),
+              kilat: z.union([z.boolean(), z.array(Waktu)]).optional(),
+              deras: z.number().min(0).max(1).optional(),
+              mulai: Waktu.optional(),
+              selesai: Waktu.optional(),
+            })
+            .strict(),
+          z.object({ jenis: z.literal('cahaya'), di: Lokasi, mulai: Waktu.optional(), selesai: Waktu.optional() }).strict(),
+          z
+            .object({
+              jenis: z.literal('gelembung'),
+              tokoh: z.string(),
+              teks: z.string().min(1).max(140),
+              mulai: Waktu.optional(),
+              selesai: Waktu.optional(),
+            })
+            .strict(),
+          z
+            .object({
+              jenis: z.literal('panel'),
+              judul: z.string().optional(),
+              arab: z.string().optional(),
+              teks: z.string().max(400).optional(),
+              posisi: z.enum(['tengah', 'kiri', 'kanan']).optional(),
+              mulai: Waktu.optional(),
+              selesai: Waktu.optional(),
+            })
+            .strict(),
+        ]),
+      )
+      .optional(),
   })
   .strict();
 
@@ -268,6 +313,16 @@ export async function validasi(folder: string, akhir = false): Promise<{ masalah
       x.via?.forEach((v, n) => cekLokasi(`${R}.via[${n}]`, v));
       if (x.kubu && !idKubu.has(x.kubu)) masalah.push(`${R}.kubu: "${x.kubu}" tidak ada di "kubu"`);
       cekWaktu(`${R}.mulai`, x.mulai);
+    });
+    a.efek?.forEach((e, j) => {
+      const E = `${A}.efek[${j}] (${e.jenis})`;
+      cekWaktu(`${E}.mulai`, e.mulai);
+      cekWaktu(`${E}.selesai`, e.selesai);
+      if ((e.jenis === 'malam' || e.jenis === 'cahaya') && e.di) cekLokasi(`${E}.di`, e.di);
+      if (e.jenis === 'hujan' && Array.isArray(e.kilat)) e.kilat.forEach((w, n) => cekWaktu(`${E}.kilat[${n}]`, w));
+      if (e.jenis === 'gelembung' && !a.tokoh?.some((x) => x.id === e.tokoh))
+        masalah.push(`${E}.tokoh: "${e.tokoh}" tidak tampil di adegan ini (tambahkan di "tokoh" adegan)`);
+      if (e.jenis === 'panel' && !e.arab && !e.teks) masalah.push(`${E}: panel perlu "arab" dan/atau "teks"`);
     });
   });
   for (const th of tahunWilayah)
