@@ -2,8 +2,17 @@
 // lalu drift pelan supaya kamera tidak pernah diam mati.
 // Semua posisi dalam piksel peta; semua konversi ke layar lewat `keLayar`.
 
-export type Kunci = { t: number; x: number; y: number; zoom: number };
-export type Kamera = { x: number; y: number; skala: number };
+export type Kunci = { t: number; x: number; y: number; zoom: number; miring?: number; putar?: number };
+/**
+ * Kamera di satu waktu. `miring` (radian, 0 = tegak lurus dari atas): bidang peta rebah ke belakang,
+ * sumbu putarnya garis mendatar lewat pusat pandang. `putar` (radian, searah jarum jam di layar).
+ */
+export type Kamera = { x: number; y: number; skala: number; miring?: number; putar?: number };
+
+/** Batas sudut supaya cakrawala tidak pernah masuk layar. */
+export const MIRING_MAKS = (40 * Math.PI) / 180;
+/** Jarak fokus perspektif, relatif tinggi layar (lensa normal, distorsi tepi wajar). */
+export const fokus = (layar: Layar) => 1.6 * layar.tinggi;
 
 /** Tangen kubik monoton (Fritsch–Carlson); ujung diberi tangen 0 supaya masuk/keluar halus. */
 function tangen(ts: number[], vs: number[]): number[] {
@@ -40,14 +49,23 @@ function hermite(ts: number[], vs: number[], ms: number[], t: number): number {
 }
 
 /** Nilai kunci (tanpa drift) pada waktu t: x, y, zoom. */
-export function nilaiKunci(kunci: Kunci[], t: number): { x: number; y: number; zoom: number } {
+export function nilaiKunci(
+  kunci: Kunci[],
+  t: number,
+): { x: number; y: number; zoom: number; miring: number; putar: number } {
   const ks = [...kunci].sort((a, b) => a.t - b.t);
   const ts = ks.map((k) => k.t);
   const kanal = (f: (k: Kunci) => number) => {
     const vs = ks.map(f);
     return ks.length === 1 ? vs[0] : hermite(ts, vs, tangen(ts, vs), t);
   };
-  return { x: kanal((k) => k.x), y: kanal((k) => k.y), zoom: Math.exp(kanal((k) => Math.log(k.zoom))) };
+  return {
+    x: kanal((k) => k.x),
+    y: kanal((k) => k.y),
+    zoom: Math.exp(kanal((k) => Math.log(k.zoom))),
+    miring: kanal((k) => k.miring ?? 0),
+    putar: kanal((k) => k.putar ?? 0),
+  };
 }
 
 /** Kunci mentah dari storyboard, sudah dalam piksel peta. */
@@ -64,12 +82,12 @@ export function susunKunci(mentah: KunciMentah[], lead: number, awalAdegan: numb
     if (!k.dariSrt || !hasil.length) {
       // Kunci pertama yang dipicu subtitle: tetap mulai dari awal adegan.
       const t = !hasil.length && k.dariSrt ? awalAdegan : Math.max(k.t, akhirSebelum + 0.05);
-      hasil.push({ t, x: k.x, y: k.y, zoom: k.zoom });
+      hasil.push({ t, x: k.x, y: k.y, zoom: k.zoom, miring: k.miring, putar: k.putar });
       continue;
     }
     const mulai = Math.max(k.t - lead, akhirSebelum);
     if (mulai > akhirSebelum + 0.05) hasil.push({ t: mulai, ...nilaiKunci(hasil, mulai) });
-    hasil.push({ t: mulai + Math.max(0.3, k.lama ?? 2), x: k.x, y: k.y, zoom: k.zoom });
+    hasil.push({ t: mulai + Math.max(0.3, k.lama ?? 2), x: k.x, y: k.y, zoom: k.zoom, miring: k.miring, putar: k.putar });
   }
   return hasil;
 }
@@ -101,20 +119,93 @@ export function hitungKamera(
   const p = Math.min(1, Math.max(0, (t - adegan.mulai) / dur));
   lnZoom += Math.log(1 + 0.03 * p);
 
+  const miring = Math.min(MIRING_MAKS, Math.max(0, n.miring));
+  // Putaran ikut bergoyang sangat pelan bila kamera sedang diputar, supaya tidak kaku.
+  const putar = n.putar + (Math.abs(n.putar) > 1e-4 ? 0.004 * Math.sin((t * 2 * Math.PI) / 19) : 0);
+
   // Zoom 1 = peta menutup seluruh layar (cover).
   const cover = Math.max(layar.lebar / peta.lebar, layar.tinggi / peta.tinggi);
-  const skala = Math.max(cover, cover * Math.exp(lnZoom));
+  let skala = Math.max(cover, cover * Math.exp(lnZoom));
   const geser = (8 / skala) * Math.sin((t * 2 * Math.PI) / 23);
   x += geser;
   y += 0.6 * geser * Math.cos((t * 2 * Math.PI) / 31);
 
-  // Jepit supaya tepi peta tidak pernah terlihat.
+  // Jepit supaya tepi peta tidak pernah terlihat. Saat miring/berputar, area yang terlihat lebih
+  // luas dari persegi layar: pakai kotak hasil proyeksi balik keempat sudut layar.
+  let a = areaRelatif({ x, y, skala, miring, putar }, layar);
+  const perlu = Math.max((a.x1 - a.x0) / peta.lebar, (a.y1 - a.y0) / peta.tinggi);
+  if (perlu > 1) {
+    skala *= perlu;
+    a = areaRelatif({ x, y, skala, miring, putar }, layar);
+  }
+  x = Math.min(peta.lebar - a.x1, Math.max(-a.x0, x));
+  y = Math.min(peta.tinggi - a.y1, Math.max(-a.y0, y));
+  return { x, y, skala, miring, putar };
+}
+
+/** Layar -> bidang peta (balikan keLayar tanpa guncang), relatif pusat kamera, dalam piksel peta. */
+function balik(kam: Kamera, layar: Layar, X: number, Y: number): [number, number] {
   const pp = pusatPandang(layar);
-  const kiri = pp.x / skala, kanan = (layar.lebar - pp.x) / skala;
-  const atas = pp.y / skala, bawah = (layar.tinggi - pp.y) / skala;
-  x = Math.min(peta.lebar - kanan, Math.max(kiri, x));
-  y = Math.min(peta.tinggi - bawah, Math.max(atas, y));
-  return { x, y, skala };
+  const F = fokus(layar), th = kam.miring ?? 0, ph = kam.putar ?? 0;
+  const x = X - pp.x, y = Y - pp.y;
+  const v = (y * F) / (F * Math.cos(th) + y * Math.sin(th));
+  const s = F / (F - v * Math.sin(th));
+  const u = x / s;
+  const c = Math.cos(ph), sn = Math.sin(ph);
+  // putar balik
+  const dx = u * c + v * sn, dy = -u * sn + v * c;
+  return [dx / kam.skala, dy / kam.skala];
+}
+
+/** Kotak (piksel peta, relatif pusat kamera) yang mencakup seluruh layar. */
+function areaRelatif(kam: Kamera, layar: Layar) {
+  const sudut = [
+    balik(kam, layar, 0, 0),
+    balik(kam, layar, layar.lebar, 0),
+    balik(kam, layar, 0, layar.tinggi),
+    balik(kam, layar, layar.lebar, layar.tinggi),
+  ];
+  // sedikit cadangan untuk guncangan
+  const c = 24 / kam.skala;
+  return {
+    x0: Math.min(...sudut.map((p) => p[0])) - c,
+    x1: Math.max(...sudut.map((p) => p[0])) + c,
+    y0: Math.min(...sudut.map((p) => p[1])) - c,
+    y1: Math.max(...sudut.map((p) => p[1])) + c,
+  };
+}
+
+/** Kotak peta (piksel peta dasar) yang terlihat di layar. */
+export function areaPandang(kam: Kamera, layar: Layar) {
+  const a = areaRelatif(kam, layar);
+  return { x0: kam.x + a.x0, x1: kam.x + a.x1, y0: kam.y + a.y0, y1: kam.y + a.y1 };
+}
+
+/** Guncangan layar (px) pada waktu t dari daftar sambaran {t0, lama, kuat}. Deterministik. */
+export function guncangan(daftar: { t0: number; lama: number; kuat: number }[], t: number): [number, number] {
+  let gx = 0, gy = 0;
+  for (const g of daftar) {
+    const u = (t - g.t0) / g.lama;
+    if (u < 0 || u > 1) continue;
+    const amp = g.kuat * 14 * (1 - u) * (1 - u);
+    gx += amp * (Math.sin(t * 71.3 + g.t0) * 0.7 + Math.sin(t * 43.1) * 0.3);
+    gy += amp * (Math.sin(t * 59.7 + 1.3 + g.t0) * 0.7 + Math.sin(t * 37.9) * 0.3);
+  }
+  return [gx, gy];
+}
+
+/** Transform CSS untuk lapisan "kamera" (miring, putar) di sekitar pusat pandang. */
+export function transformKamera(kam: Kamera, layar: Layar) {
+  const pp = pusatPandang(layar);
+  const th = kam.miring ?? 0, ph = kam.putar ?? 0;
+  // tanpa sudut: jangan buat lapisan 3D sama sekali (hasil identik dengan kamera datar)
+  if (!th && !ph) return { perspective: 'none', perspectiveOrigin: '50% 50%', transformOrigin: '0 0', transform: 'none' };
+  return {
+    perspective: th ? `${fokus(layar)}px` : 'none',
+    perspectiveOrigin: `${pp.x}px ${pp.y}px`,
+    transformOrigin: `${pp.x}px ${pp.y}px`,
+    transform: th ? `rotateX(${th}rad) rotate(${ph}rad)` : `rotate(${ph}rad)`,
+  };
 }
 
 /**
@@ -125,21 +216,45 @@ export function bingkaiKeKunci(
   titik: [number, number][],
   peta: { lebar: number; tinggi: number },
   layar: Layar,
+  sudut: { miring: number; putar: number } = { miring: 0, putar: 0 },
   // Atas lebih lega: papan tokoh berdiri ±300 px di atas titiknya. Bawah: label pasukan.
   margin = { x: 260, atas: 320, bawah: 140 },
 ): { x: number; y: number; zoom: number } {
-  const xs = titik.map((p) => p[0]), ys = titik.map((p) => p[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // Ukur sebaran titik dalam arah layar (peta diputar `putar`).
+  const c = Math.cos(sudut.putar), s = Math.sin(sudut.putar);
+  const keL = ([x, y]: [number, number]): [number, number] => [x * c - y * s, x * s + y * c];
+  const dariL = ([u, v]: [number, number]): [number, number] => [u * c + v * s, -u * s + v * c];
+  const rot = titik.map(keL);
+  const us = rot.map((p) => p[0]), vs = rot.map((p) => p[1]);
+  const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs);
   const cover = Math.max(layar.lebar / peta.lebar, layar.tinggi / peta.tinggi);
   const lebarPandang = layar.lebar - 2 * margin.x;
   const tinggiPandang = layar.tinggi - layar.pita - margin.atas - margin.bawah;
-  const skala = Math.min(lebarPandang / Math.max(1, x1 - x0), tinggiPandang / Math.max(1, y1 - y0));
+  const skala = Math.min(lebarPandang / Math.max(1, u1 - u0), tinggiPandang / Math.max(1, v1 - v0));
   // Satu titik saja: pakai zoom sedang. Batas atas besar: peta detail dibuat otomatis untuk zoom dekat.
-  const zoom = titik.length === 1 ? 2 : Math.min(64, Math.max(1, skala / cover));
-  // Geser pusat ke bawah agar sisa ruang atas (untuk papan) seimbang dengan bawah.
-  const skalaAkhir = cover * zoom;
-  const geserY = (margin.atas - margin.bawah) / 2 / skalaAkhir;
-  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - geserY, zoom };
+  let zoom = titik.length === 1 ? 2 : Math.min(64, Math.max(1, skala / cover));
+  // Geser pusat ke bawah (arah layar) agar sisa ruang atas (untuk papan) seimbang dengan bawah.
+  const geserV = (margin.atas - margin.bawah) / 2 / (cover * zoom);
+  let [x, y] = dariL([(u0 + u1) / 2, (v0 + v1) / 2 - geserV]);
+  if (!sudut.miring || titik.length < 2) return { x, y, zoom };
+
+  // Miring: bagian dekat (bawah) membesar, bagian jauh mengecil. Setel ulang dengan memproyeksikan
+  // titik sungguhan sampai semuanya masuk area sasaran.
+  const sasaran = { x0: margin.x, x1: layar.lebar - margin.x, y0: margin.atas, y1: layar.tinggi - layar.pita - margin.bawah };
+  for (let i = 0; i < 5; i++) {
+    const kam: Kamera = { x, y, skala: cover * zoom, miring: sudut.miring, putar: sudut.putar };
+    const p = titik.map(([px, py]) => keLayar(kam, layar, px, py));
+    const X0 = Math.min(...p.map((q) => q[0])), X1 = Math.max(...p.map((q) => q[0]));
+    const Y0 = Math.min(...p.map((q) => q[1])), Y1 = Math.max(...p.map((q) => q[1]));
+    const f = Math.min((sasaran.x1 - sasaran.x0) / Math.max(1, X1 - X0), (sasaran.y1 - sasaran.y0) / Math.max(1, Y1 - Y0));
+    zoom = Math.min(64, Math.max(1, zoom * Math.min(1.25, f)));
+    // geser pusat supaya kotak titik berada di tengah sasaran (perkiraan linear)
+    const dX = (sasaran.x0 + sasaran.x1) / 2 - (X0 + X1) / 2, dY = (sasaran.y0 + sasaran.y1) / 2 - (Y0 + Y1) / 2;
+    const [mx, my] = dariL([-dX / kam.skala, -dY / Math.cos(sudut.miring) / kam.skala]);
+    x += mx;
+    y += my;
+  }
+  return { x, y, zoom };
 }
 
 /**
@@ -152,5 +267,13 @@ export const ambangDetail = (d: number) => 0.75 * 2 ** (d - 1);
 /** Satu-satunya fungsi dunia -> layar. Semua yang menempel di peta lewat sini. */
 export const keLayar = (kam: Kamera, layar: Layar, px: number, py: number): [number, number] => {
   const pp = pusatPandang(layar);
-  return [pp.x + (px - kam.x) * kam.skala, pp.y + (py - kam.y) * kam.skala];
+  const dx = (px - kam.x) * kam.skala, dy = (py - kam.y) * kam.skala;
+  const th = kam.miring ?? 0, ph = kam.putar ?? 0;
+  if (!th && !ph) return [pp.x + dx, pp.y + dy];
+  // sama persis dengan transformKamera: putar di bidang, lalu rebahkan (perspektif)
+  const c = Math.cos(ph), s = Math.sin(ph);
+  const u = dx * c - dy * s, v = dx * s + dy * c;
+  const F = fokus(layar);
+  const k = F / (F - v * Math.sin(th));
+  return [pp.x + u * k, pp.y + v * Math.cos(th) * k];
 };

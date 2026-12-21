@@ -12,6 +12,7 @@ export type EfekSiap = Dasar &
   (
     | { jenis: 'malam'; xy: [number, number] | null; kekuatan: number }
     | { jenis: 'hujan'; kilat: number[]; deras: number }
+    | { jenis: 'guncang'; lama: number; kekuatan: number }
     | { jenis: 'cahaya'; xy: [number, number] }
     | { jenis: 'gelembung'; tokoh: string; teks: string }
     | { jenis: 'panel'; judul?: string; arab?: string; teks?: string; posisi: 'tengah' | 'kiri' | 'kanan' }

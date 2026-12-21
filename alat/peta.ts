@@ -20,7 +20,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { UBIN, bujurKeX, lintangKeY, xKeBujur, yKeLintang, meterPerPiksel, type MetaPeta } from '../engine/src/proyeksi';
-import { ambangDetail, hitungKamera, pusatPandang, type Layar } from '../engine/src/kamera';
+import { ambangDetail, areaPandang, hitungKamera, type Layar } from '../engine/src/kamera';
 import { buatKeLatlon, kunciAdegan, lokasiAdegan } from '../engine/src/kameraAdegan';
 import { rentangAdegan } from '../engine/src/waktu';
 import { bacaSrt } from '../engine/src/srt';
@@ -415,18 +415,11 @@ export async function buatPeta(folder: string) {
       const a = sb.adegan[i];
       const r = rentang[i];
       const kunci = kunciAdegan(sb, a, r, subtitle, dasar, layar, keLatlon);
-      const pp = pusatPandang(layar);
       const sampel: { s: number; x0: number; y0: number; x1: number; y1: number }[] = [];
       for (let t = r.mulai; t <= r.selesai; t += 1 / 10) {
         const kam = hitungKamera(kunci, t, r, dasar, layar);
-        const s = kam.skala;
-        sampel.push({
-          s,
-          x0: kam.x - pp.x / s,
-          x1: kam.x + (layar.lebar - pp.x) / s,
-          y0: kam.y - pp.y / s,
-          y1: kam.y + (layar.tinggi - pp.y) / s,
-        });
+        // area terlihat (lebih luas saat kamera miring/berputar)
+        sampel.push({ s: kam.skala, ...areaPandang(kam, layar) });
       }
       for (let d = 2; kd.z + d <= Z_MAKS; d += 2) {
         const pakai = sampel.filter((p) => p.s >= ambangDetail(d));

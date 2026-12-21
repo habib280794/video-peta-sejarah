@@ -5,7 +5,7 @@
 import type { AcuanWaktu, Efek, Gerak, PropsVideo } from './tipe';
 import { acak } from './gerak';
 import type { EfekSiap } from './komponen/Efek';
-import { hitungKamera, keLayar, type Layar } from './kamera';
+import { guncangan, hitungKamera, keLayar, type Layar } from './kamera';
 import { buatKeLatlon, kunciAdegan } from './kameraAdegan';
 import { latlonKePiksel, meterPerPiksel, yKeLintang } from './proyeksi';
 import { keDetik, type RentangAdegan } from './waktu';
@@ -244,6 +244,8 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
         }
         return { ...dasar, jenis: 'hujan', kilat, deras: e.deras ?? 0.6 };
       }
+      case 'guncang':
+        return { ...dasar, jenis: 'guncang', lama: e.lama ?? 0.6, kekuatan: e.kekuatan ?? 0.6 };
       case 'cahaya':
         return { ...dasar, jenis: 'cahaya', xy: llKeLayar(keLatlon(e.di)) };
       case 'gelembung':
@@ -252,6 +254,18 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
         return { ...dasar, jenis: 'panel', judul: e.judul, arab: e.arab, teks: e.teks, posisi: e.posisi ?? 'tengah' };
     }
   });
+
+  // guncangan seluruh lapisan peta: efek guncang + sambaran kilat (ringan)
+  const guncang = guncangan(
+    efekSiap.flatMap((e) =>
+      e.jenis === 'guncang'
+        ? [{ t0: e.t0, lama: e.lama, kuat: e.kekuatan }]
+        : e.jenis === 'hujan'
+          ? e.kilat.map((w) => ({ t0: w, lama: 0.5, kuat: 0.25 }))
+          : [],
+    ),
+    t,
+  );
 
   // ---------- benda untuk penata letak ----------
   // Papan, pasukan & label jarak dijaga tetap di dalam layar selama titiknya terlihat; bobotnya turun
@@ -350,7 +364,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
     iAktif, adegan, r, wilayah, meta, kam, sebelum,
     opKuno, opModern, tarikanBatas, tahunWilayah, opWilayah, kredit,
     infoLabel, kotakTerpakai, kotaModern, pita, pitaSejak,
-    ruteSiap, pasukanSiap, tokohSiap, skalaPasukan, skalaPapan, benda, efekSiap, llKeLayar,
+    ruteSiap, pasukanSiap, tokohSiap, skalaPasukan, skalaPapan, benda, efekSiap, llKeLayar, guncang,
   };
 }
 

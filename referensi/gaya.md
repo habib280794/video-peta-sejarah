@@ -35,6 +35,19 @@ adalah **memilih apa yang tampil, kapan, dan dari jarak berapa**.
   saling menimpa; mesin memakai peta detail dan formasi ukuran penuh saat kamera dekat.
 - Zoom-out besar (mis. Mesir sampai Persia) pakai `zoom` 0.8–0.9 agar label tepi tidak terpotong.
 
+### Variasi sudut (supaya tidak monoton)
+
+Dasar tetap **dari atas** (gaya peta naratif); sudut lain adalah bumbu, dipakai berganti-ganti:
+- **Miring 20–30°** untuk: pembuka video/bab (peta "terbentang"), perjalanan & barisan pasukan
+  (kesan menempuh jarak), detik-detik sebelum pertempuran. Kembali ke 0 saat menjelaskan posisi
+  yang perlu dibaca teliti (formasi, banyak label).
+- **Putar ±10–35°** untuk rute panjang: putar agar arah tujuan menghadap ke atas layar, lalu kembalikan
+  ke 0 di adegan berikutnya. Jangan memutar saat peta modern (nama negara jadi miring dibaca).
+- **Guncang** untuk benturan pasukan (saat formasi bertemu), gempa, atau pukulan dramatis — singkat,
+  paling banyak beberapa kali per video.
+- Pola yang baik per ±1 menit: 1 adegan miring, 1 adegan berputar atau miring+putar, sisanya dari atas.
+  Ubah sudut bersamaan dengan gerak kamera (satu kunci), bukan sendiri-sendiri di tempat.
+
 ## Label
 
 - Tempat yang disebut narasi + 1–2 tempat orientasi (kota besar terdekat). Hindari lebih dari ±6 label

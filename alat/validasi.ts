@@ -35,6 +35,8 @@ const Adegan = z
             zoom: z.number().positive().optional(),
             bingkai: z.array(Lokasi).min(1).optional(),
             lama: z.number().positive().optional(),
+            miring: z.number().min(0).max(40).optional(),
+            putar: z.number().min(-180).max(180).optional(),
           })
           .strict(),
       )
@@ -118,6 +120,15 @@ const Adegan = z
               kilat: z.union([z.boolean(), z.array(Waktu)]).optional(),
               deras: z.number().min(0).max(1).optional(),
               mulai: Waktu.optional(),
+              selesai: Waktu.optional(),
+            })
+            .strict(),
+          z
+            .object({
+              jenis: z.literal('guncang'),
+              mulai: Waktu.optional(),
+              lama: z.number().positive().max(3).optional(),
+              kekuatan: z.number().min(0).max(1).optional(),
               selesai: Waktu.optional(),
             })
             .strict(),

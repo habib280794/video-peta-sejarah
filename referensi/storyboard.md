@@ -89,6 +89,23 @@ angka = detik sejak awal adegan.
 - Kamera selalu sedikit bergerak sendiri (drift); tidak perlu menambah kunci hanya agar "hidup".
 - Jarak antarkunci ≥ 1,5 detik; satu gerak besar per adegan lebih enak daripada banyak gerak kecil.
 - Kamera dekat (medan perang, < ±50 km) otomatis memakai peta detail yang lebih tajam.
+- **Sudut kamera** (opsional, di kunci mana pun, dalam derajat):
+  - `"miring": 25` — peta rebah ke belakang (perspektif, seperti dilihat dari pesawat). 0 = dari atas,
+    maks 40; enak di 15–30.
+  - `"putar": -20` — peta berputar (positif searah jarum jam). Berguna agar arah perjalanan menghadap
+    ke atas layar. Enak di ±10–35.
+  - Nilai **berlaku terus** (juga ke adegan berikutnya) sampai ditulis nilai baru; perubahan sudut
+    dianimasikan mulus bersama gerak kunci. Kembalikan dengan `"miring": 0, "putar": 0`.
+  - Label, papan tokoh, pasukan tetap tegak menghadap penonton; `bingkai` tetap menjamin semua tempat
+    masuk layar.
+
+```json
+"kamera": [
+  { "t": "awal", "bingkai": ["madinah", "badar"] },
+  { "t": "srt:3", "bingkai": ["madinah", "badar"], "miring": 28, "putar": -15, "lama": 4 },
+  { "t": "srt:5", "bingkai": ["badar"], "zoom": 1.2, "miring": 0, "putar": 0, "lama": 3 }
+]
+```
 
 ### Label tempat (`label`)
 `{ "tempat": "<id>", "ukuran": "kecil"|"sedang"|"besar", "sisi": "kanan"|"kiri"|"atas"|"bawah", "mulai": … }`
@@ -154,6 +171,7 @@ Daftar efek per adegan. Setiap efek boleh punya `mulai`/`selesai` (acuan waktu);
 |---|---|---|
 | `malam` | `di` (subjek yang tetap diterangi), `kekuatan` 0–1 | layar gelap kebiruan; tanpa `di` = gelap merata |
 | `hujan` | `kilat`: `true` (sambaran acak tiap 3,5–7 s) atau daftar waktu; `deras` 0–1 | hujan miring + layar agak gelap + kilatan & petir |
+| `guncang` | `mulai`, `lama` (bawaan 0,6 s, maks 3), `kekuatan` 0–1 (bawaan 0,6) | guncangan layar singkat; kilat sudah otomatis memberi guncangan ringan |
 | `cahaya` | `di` (wajib) | pilar cahaya dari langit + butir cahaya turun; momen pertolongan |
 | `gelembung` | `tokoh` (harus ada di `tokoh` adegan yang sama), `teks` ≤ 140 huruf | balon bicara di samping papan tokoh; lama bawaan sesuai panjang teks (≥ 2,5 s) |
 | `panel` | `arab`, `teks` (terjemah), `judul` (mis. nama surat & ayat), `posisi` tengah/kiri/kanan | kertas perkamen bertepi sobek; peta di belakang meredup. Beri `selesai` sesuai lama narasi membacanya |

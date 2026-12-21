@@ -51,6 +51,8 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
   return (
     <AbsoluteFill style={{ background: '#2a1f14' }}>
       <FilterKapur />
+      {/* lapisan dunia (peta + isinya + suasana) ikut berguncang bersama */}
+      <AbsoluteFill style={{ transform: `translate(${k.guncang[0]}px, ${k.guncang[1]}px)` }}>
       <Panggung
         wilayah={wilayah}
         kam={kam}
@@ -126,6 +128,7 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
       {k.efekSiap.map((e, j) => (e.jenis === 'malam' ? <Malam key={`malam-${j}`} e={e} t={t} /> : null))}
       {k.efekSiap.map((e, j) => (e.jenis === 'cahaya' ? <Cahaya key={`cahaya-${j}`} e={e} t={t} layar={layar} /> : null))}
       {k.efekSiap.map((e, j) => (e.jenis === 'hujan' ? <Hujan key={`hujan-${j}`} e={e} t={t} layar={layar} /> : null))}
+      </AbsoluteFill>
       {/* vignette, sapuan sepia, grain: di atas peta & isinya, di bawah teks antarmuka */}
       <FilmTua />
       {k.efekSiap.map((e, j) => {

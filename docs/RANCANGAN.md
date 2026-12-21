@@ -31,6 +31,7 @@ npm run studio                           buka Remotion Studio (pratinjau)
 - **Label jarak** pada rute (dihitung dari koordinat, lingkaran besar).
 - **Efek per adegan** (`efek`): malam (lingkaran terang di subjek), hujan + kilat (acak ber-seed), pilar cahaya (momen pertolongan), gelembung bicara (ekor ke papan tokoh hasil penata letak), panel kertas (ayat + terjemah, peta meredup). Malam/hujan menyambung antaradegan tanpa kedip.
 - **Kredit peta** kecil di kanan atas selama peta tampil.
+- **Sudut kamera**: kunci kamera boleh `miring` (0–40°, perspektif CSS 3D pada lapisan peta, rumus sama dengan `keLayar`) dan `putar` (derajat); nilainya berlaku sampai diubah, lintas adegan. Benda di ruang layar tetap tegak. Jepit tepi peta memakai proyeksi balik keempat sudut layar. Efek `guncang` (+ guncang ringan otomatis saat kilat) menggeser seluruh lapisan dunia.
 - **Kamera `bingkai`**: kunci kamera boleh berisi daftar tempat yang harus terlihat; pusat & zoom dihitung otomatis. Disarankan untuk storyboard yang disusun Claude (tidak perlu menebak angka zoom).
 - Peta regional sebaiknya melebar (rasio ≥ 1.5); alat peta memberi peringatan kalau tidak.
 

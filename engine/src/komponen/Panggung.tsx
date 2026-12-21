@@ -7,7 +7,7 @@
 //  - RUANG LAYAR (children): label, tokoh, pasukan, ... diposisikan lewat latlonKeLayar.
 import React, { createContext, useContext } from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { ambangDetail, keLayar, pusatPandang, type Kamera, type Layar } from '../kamera';
+import { ambangDetail, areaPandang, keLayar, pusatPandang, transformKamera, type Kamera, type Layar } from '../kamera';
 import { latlonKePiksel, type MetaPeta } from '../proyeksi';
 import type { WilayahPeta } from '../tipe';
 
@@ -62,11 +62,14 @@ export const Panggung: React.FC<{
   };
 
   // area pandang dalam piksel peta dasar (untuk melewati peta detail yang tidak terlihat)
-  const v0x = kam.x - pp.x / kam.skala, v1x = kam.x + (layar.lebar - pp.x) / kam.skala;
-  const v0y = kam.y - pp.y / kam.skala, v1y = kam.y + (layar.tinggi - pp.y) / kam.skala;
+  const { x0: v0x, x1: v1x, y0: v0y, y1: v1y } = areaPandang(kam, layar);
+  const tk = transformKamera(kam, layar);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#3a2a1a', overflow: 'hidden' }}>
+      {/* lapisan kamera: miring (perspektif), putar, guncang — rumusnya sama dengan keLayar */}
+      <div style={{ position: 'absolute', inset: 0, perspective: tk.perspective, perspectiveOrigin: tk.perspectiveOrigin }}>
+      <div style={{ position: 'absolute', inset: 0, transformOrigin: tk.transformOrigin, transform: tk.transform }}>
       <div
         style={{
           position: 'absolute',
@@ -113,6 +116,8 @@ export const Panggung: React.FC<{
             );
           })}
         {lapisPeta}
+      </div>
+      </div>
       </div>
       <Konteks.Provider value={nilai}>{children}</Konteks.Provider>
     </AbsoluteFill>

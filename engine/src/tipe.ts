@@ -20,7 +20,17 @@ export type Lokasi = string | [number, number];
  *    (bawaan 1) sebelum subtitle N, dan TIBA setelah `lama` detik (bawaan 2).
  *  - "awal" / "akhir" / angka: kamera TIBA tepat pada waktu itu.
  */
-export type KunciKamera = { t: AcuanWaktu; pusat?: Lokasi; zoom?: number; bingkai?: Lokasi[]; lama?: number };
+export type KunciKamera = {
+  t: AcuanWaktu;
+  pusat?: Lokasi;
+  zoom?: number;
+  bingkai?: Lokasi[];
+  lama?: number;
+  /** derajat, 0 = dari atas, maks 40 = rebah ke belakang. Berlaku terus (juga ke adegan berikutnya) sampai diubah. */
+  miring?: number;
+  /** derajat, positif = peta berputar searah jarum jam. Berlaku terus sampai diubah. */
+  putar?: number;
+};
 
 export type Label = {
   tempat: string;
@@ -81,6 +91,8 @@ export type Efek =
   | { jenis: 'malam'; di?: Lokasi; kekuatan?: number; mulai?: AcuanWaktu; selesai?: AcuanWaktu }
   /** Hujan; `kilat`: true = sambaran sesekali, atau daftar waktu sambaran. */
   | { jenis: 'hujan'; kilat?: boolean | AcuanWaktu[]; deras?: number; mulai?: AcuanWaktu; selesai?: AcuanWaktu }
+  /** Guncangan layar singkat (benturan pasukan, gempa). `lama` bawaan 0,6 s, `kekuatan` 0–1 (bawaan 0,6). */
+  | { jenis: 'guncang'; mulai?: AcuanWaktu; lama?: number; kekuatan?: number; selesai?: AcuanWaktu }
   /** Pilar cahaya dari langit ke satu titik (momen pertolongan). */
   | { jenis: 'cahaya'; di: Lokasi; mulai?: AcuanWaktu; selesai?: AcuanWaktu }
   /** Gelembung bicara milik tokoh yang tampil di adegan ini. */
