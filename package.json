@@ -5,6 +5,8 @@
   "type": "module",
   "description": "Mesin video peta sejarah: narasi + SRT -> MP4 (Remotion)",
   "scripts": {
+    "buat": "tsx alat/buat.ts",
+    "validasi": "tsx alat/validasi.ts",
     "peta": "tsx alat/peta.ts",
     "props": "tsx alat/props.ts",
     "cek": "tsx alat/cek.ts",

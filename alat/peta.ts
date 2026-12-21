@@ -29,6 +29,7 @@ import type { Storyboard } from '../engine/src/tipe';
 import { ada, paralel, unduh } from './unduh';
 import { gabungTempat } from './tempat';
 import { buatVektor } from './vektor';
+import { hitungDurasi } from './media';
 
 const AKAR = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(AKAR, '.cache');
@@ -362,18 +363,12 @@ const metaDari = (id: string, k: Kotak, gambar: string): MetaPeta => ({
 });
 
 // ---------- utama ----------
-async function utama() {
-  const [folderArg] = process.argv.slice(2);
-  if (!folderArg) {
-    console.error('Pakai: npm run peta -- <folder-proyek>');
-    process.exit(1);
-  }
-  const folder = path.resolve(folderArg);
-  const sb: Storyboard = JSON.parse(await readFile(path.join(folder, 'storyboard.json'), 'utf8'));
+export async function buatPeta(folder: string) {
+  const sb: Storyboard = JSON.parse((await readFile(path.join(folder, 'storyboard.json'), 'utf8')).replace(/^\uFEFF/, ''));
   const tempat = await gabungTempat(sb);
   const keLatlon = buatKeLatlon(tempat);
   const subtitle = bacaSrt(await readFile(path.join(folder, sb.srt ?? 'input/subtitle.srt'), 'utf8'));
-  const durasi = subtitle[subtitle.length - 1].selesai + 1;
+  const durasi = await hitungDurasi(folder, sb, subtitle);
   const rentang = rentangAdegan(sb, subtitle, durasi);
   const [lebarL, tinggiL] = sb.ukuran ?? [1920, 1080];
   const layar: Layar = { lebar: lebarL, tinggi: tinggiL, pita: sb.subtitle !== false ? PITA_SUBTITLE : 0 };
@@ -513,7 +508,14 @@ async function utama() {
   console.log(`Selesai: ${path.relative(AKAR, path.join(folder, 'peta', 'peta.json'))}`);
 }
 
-utama().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
+  const folderArg = process.argv[2];
+  if (!folderArg) {
+    console.error('Pakai: npm run peta -- <folder-proyek>');
+    process.exit(1);
+  }
+  buatPeta(path.resolve(folderArg)).catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

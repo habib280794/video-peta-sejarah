@@ -1,0 +1,142 @@
+# Skema storyboard.json
+
+Contoh lengkap yang benar: `contoh/badar/storyboard.json` (tokoh, pasukan, rute, buyar) dan
+`contoh/irak/storyboard.json` (wilayah kekuasaan, zoom-out, transisi dulu-sekarang).
+Periksa selalu dengan `npm run validasi -- <folder> --akhir`.
+
+## Tingkat atas
+
+```json
+{
+  "versi": 1,
+  "judul": "Perang Badar",
+  "fps": 30,
+  "ukuran": [1920, 1080],
+  "subtitle": true,
+  "srt": "input/subtitle.srt",
+  "kameraMendahului": 1,
+  "audio": { "narasi": "input/narasi.mp3", "musik": "input/musik.mp3", "musikDb": -18, "ducking": true },
+  "logo": "input/logo.png",
+  "kubu": {
+    "muslim":  { "warna": "#3f7a3a", "label": "Kaum Muslimin" },
+    "quraisy": { "warna": "#9b2d24", "label": "Quraisy" }
+  },
+  "tempat": {
+    "kemah-quraisy": { "nama": "Perkemahan Quraisy", "latlon": [23.70, 38.80], "ketelitian": "perkiraan",
+                       "sumber": ["perkiraan dari narasi: selatan sumur Badar"] }
+  },
+  "tokoh": {
+    "nabi":     { "nama": "Muhammad ﷺ", "jenis": "nabi", "kubu": "muslim" },
+    "abujahal": { "nama": "Abu Jahal", "kubu": "quraisy", "keterangan": "Bani Makhzum" }
+  },
+  "adegan": [ … ]
+}
+```
+
+| Isian | Keterangan |
+|---|---|
+| `subtitle` | subtitle tampil di bawah (bawaan `true`) |
+| `kameraMendahului` | detik gambar mendahului narasi (bawaan 1). Biarkan bawaan. |
+| `audio.musikDb` | level musik saat ada narasi, relatif ke narasi; pedoman −15 s.d. −20 (bawaan −18). Di jeda narasi musik naik 6 dB bila `ducking` (bawaan ya). |
+| `kubu` | pihak yang bertikai; warna dipakai konsisten (pasukan, bendera papan, rute). Pakai warna redup yang cocok dengan peta sepia: hijau `#3f7a3a`, merah bata `#9b2d24`, coklat `#a4522c`, ungu `#6b3d7a`, biru tua `#2f5d8a`. |
+| `tempat` | **hanya** tempat yang belum ada di `data/tempat.json`, atau penimpa (mis. nama lain). Tempat baru wajib `nama` + `latlon` [lintang, bujur], sebaiknya `sumber` + `ketelitian`. Opsional: `namaModern` (null = tidak ada padanan modern; label hilang di peta modern), `berdiri` (tahun, untuk peringatan anakronisme). |
+| `tokoh` | `jenis: "nabi"` hanya untuk Nabi Muhammad ﷺ (kaligrafi bercahaya). Tokoh lain: siluet tanpa wajah. `keterangan` = papan kecil di atas (kabilah/peran). |
+
+Wilayah peta (bagian bumi yang diunduh, zoom ubin) **dihitung otomatis** dari semua tempat yang dipakai.
+Adegan berurutan yang cukup berdekatan berbagi satu peta dasar; kalau cerita melompat jauh
+(mis. Hijaz → Andalusia) mesin otomatis membuat peta baru.
+
+## Adegan
+
+```json
+{
+  "id": "a03",
+  "srt": [5, 6],
+  "peta": "kuno",
+  "wilayah": 636,
+  "pitaTanggal": "17 Ramadhan 2 H\n13 Maret 624 M",
+  "kamera": [
+    { "t": "awal",  "bingkai": ["badar", "makkah"] },
+    { "t": "srt:5", "bingkai": ["badar", "kemah-quraisy"], "lama": 2 }
+  ],
+  "label":   [{ "tempat": "badar", "ukuran": "besar" }],
+  "tokoh":   [{ "id": "nabi", "di": "badar" }, { "id": "abujahal", "di": "kemah-quraisy" }],
+  "pasukan": [
+    { "kubu": "muslim", "jumlah": 313, "di": "badar" },
+    { "kubu": "quraisy", "jumlah": 1000, "simbol": "tombak", "di": "kemah-quraisy",
+      "gerak": [{ "ke": [23.74, 38.80], "mulai": "srt:5+0.8", "lama": 1.4 }], "buyar": "srt:6+1" }
+  ],
+  "rute": [{ "dari": "makkah", "ke": "badar", "kubu": "quraisy", "mulai": "srt:5", "lama": 3, "lengkung": -0.12 }]
+}
+```
+
+### Waktu
+Semua waktu mengacu ke SRT, jadi tetap sinkron dengan narasi:
+`"awal"`, `"akhir"` (batas adegan) · `"srt:5"` (awal subtitle 5) · `"srt:5+1.5"` / `"srt:5-0.5"` ·
+angka = detik sejak awal adegan.
+- `srt: [dari, sampai]` — subtitle yang dicakup adegan. Adegan berurutan, tidak tumpang-tindih;
+  sebaiknya semua subtitle tercakup. Adegan mulai otomatis 1 detik sebelum subtitle pertamanya.
+
+### Kamera (`kamera`, wajib, minimal 1 kunci)
+- **Utamakan `bingkai`**: daftar tempat/koordinat yang harus terlihat; pusat & zoom dihitung otomatis.
+  `zoom` di samping `bingkai` = pengali (0.85 = sedikit lebih jauh, memberi ruang label; 1.3 = lebih dekat).
+- `pusat` + `zoom`: zoom 1 = seluruh peta dasar mengisi layar. Karena ukuran peta dasar berbeda tiap
+  proyek, angka zoom tidak bisa dipindah antarproyek — pakai `bingkai` bila ragu.
+- `"t": "srt:N"` → kamera mulai bergerak sebelum subtitle N dan tiba setelah `lama` detik (bawaan 2).
+  `"t": "awal"/"akhir"`/angka → kamera **tiba** tepat saat itu.
+- **Kunci pertama (`"t": "awal"`) = bingkai akhir adegan sebelumnya**, supaya kamera bersambung mulus.
+  Ubah langsung hanya kalau memang ingin potongan (mis. berpindah ke peta wilayah lain).
+- Kamera selalu sedikit bergerak sendiri (drift); tidak perlu menambah kunci hanya agar "hidup".
+- Jarak antarkunci ≥ 1,5 detik; satu gerak besar per adegan lebih enak daripada banyak gerak kecil.
+- Kamera dekat (medan perang, < ±50 km) otomatis memakai peta detail yang lebih tajam.
+
+### Label tempat (`label`)
+`{ "tempat": "<id>", "ukuran": "kecil"|"sedang"|"besar", "sisi": "kanan"|"kiri"|"atas"|"bawah", "mulai": … }`
+- Muncul bergiliran di awal adegan (atau pada `mulai`); label yang sudah tampil di adegan sebelumnya tidak
+  dianimasikan ulang.
+- `sisi` otomatis (kanan, atau kiri bila akan keluar layar) — isi hanya bila perlu.
+- **Prioritas = urutan**: bila dua label bertumpuk, yang ditulis lebih dulu tetap tampil, yang lain memudar.
+  Tulis tempat terpenting lebih dulu.
+- Hanya beri label tempat yang disebut narasi atau penting untuk orientasi (±2–6 per adegan).
+
+### Mode peta
+- `"peta": "kuno"` (bawaan): tanpa batas negara, nama kuno (Dijlah, Furat), gaya kapur.
+- `"peta": "modern"`: batas & nama negara modern, kota besar modern, nama modern (Tigris, Efrat, Basra).
+- `"transisiPeta": 4` di adegan yang modenya berbeda dari adegan sebelumnya → peralihan dulu-sekarang
+  4 detik (batas tergambar, nama kuno memudar, nama modern muncul) sementara kamera tetap berjalan.
+- `"sungai": false` mematikan sungai.
+- `"wilayah": 636` — lapisan wilayah kekuasaan tahun itu (hanya di mode kuno), selalu berlabel
+  "batas perkiraan". Tahun yang tersedia = nama berkas di `data/wilayah/`. Tulis di **setiap** adegan
+  yang ingin menampilkannya.
+
+### Pita tanggal (`pitaTanggal`)
+Teks kiri atas, baris baru dengan `\n`. Tulis tanggal Hijriah dan Masehi bila diketahui
+(`"Ramadhan 2 H\nMaret 624 M"`). Teks yang sama dengan adegan sebelumnya tidak dianimasikan ulang.
+
+### Tokoh (`tokoh`)
+`{ "id": "nabi", "di": "<lokasi>", "mulai": …, "gerak": [ … ], "glow": true, "geser": [x, y] }`
+- Papan di atas tiang yang menunjuk lokasinya. Tokoh yang berada di pasukan sekubunya otomatis berdiri
+  di atas formasi itu.
+- Penata letak otomatis mencegah papan/pasukan/label jarak bertumpuk — `geser` (px) jarang diperlukan.
+- `glow` = cahaya lembut untuk tokoh penting (Nabi ﷺ selalu bercahaya).
+
+### Pasukan (`pasukan`)
+`{ "kubu": "quraisy", "jumlah": 1000, "simbol": "tombak", "di": …, "mulai": …, "gerak": […], "buyar": …, "arah": 0, "label": true }`
+- `jumlah` = angka sejarah; simbol di layar dibatasi 12–72, angka asli tampil di label
+  ("Quraisy · 1.000"). `label: false` menyembunyikan, `label: "teks"` mengganti.
+- `simbol`: `perisai` (bawaan), `tombak`, `bendera`, `orang`, `unta`, `tenda`, `titik`.
+- `gerak`: `[{ "ke": <lokasi>, "mulai": …, "lama": 3 }]` — berurutan; barisan belakang sedikit tertinggal.
+- `buyar`: waktu formasi tercerai-berai (kalah/mundur).
+- `id`: wajib bila satu kubu punya lebih dari satu pasukan di adegan yang sama.
+- Pasukan & tokoh yang sudah ada di adegan sebelumnya (id/kubu sama) tidak dianimasikan muncul ulang —
+  tulis lagi di adegan berikutnya bila masih harus tampil, dengan `di` = posisi terakhirnya.
+- Ukuran formasi otomatis mengecil saat kamera jauh.
+
+### Rute (`rute`)
+`{ "dari": …, "ke": …, "via": [ … ], "kubu": "muslim", "mulai": …, "lama": 2.5, "lengkung": 0.18, "jarak": true }`
+Panah tergambar perlahan + label jarak ("± 155 km", dihitung dari lintasan). `via` = titik antara
+(jalur sungguhan lebih baik daripada garis lurus bila diketahui). `lengkung` negatif = melengkung ke sisi lain.
+
+### Lokasi
+Di mana pun lokasi diminta: id tempat (`"badar"`) atau koordinat `[lintang, bujur]`
+(untuk posisi kecil tanpa label, mis. titik bentrok).

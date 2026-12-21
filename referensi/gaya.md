@@ -1,0 +1,64 @@
+# Gaya visual & penyutradaraan
+
+Acuan tata bahasa visual: video peta sejarah naratif (peta sepia bertekstur, kamera selalu bergerak,
+papan tokoh tanpa wajah, pasukan sebagai grid simbol). Mesin sudah menggambar gayanya; tugas sutradara
+adalah **memilih apa yang tampil, kapan, dan dari jarak berapa**.
+
+## Adab penggambaran (wajib)
+
+- **Tidak ada wajah manusia.** Nabi Muhammad ﷺ: `"jenis": "nabi"` → kaligrafi محمد dalam lingkaran hijau
+  bercahaya; tulis namanya `"Muhammad ﷺ"`. Para nabi lain, sahabat, keluarga Nabi, dan semua tokoh lain
+  (kawan maupun lawan): siluet tanpa wajah bawaan mesin. Jangan memakai `gambar` berisi wajah, foto, atau
+  lukisan tokoh.
+- Jangan menggambar tokoh secara merendahkan; lawan pun cukup siluet netral + warna kubu.
+- Ayat/hadis yang dikutip narasi: cukup lewat narasi + subtitle (panel kertas belum tersedia).
+
+## Struktur & ritme
+
+- Satu adegan = satu gagasan visual (pergi ke tempat X; dua pasukan bertemu; wilayah meluas).
+- Gambar sedikit **mendahului** narasi (otomatis 1 detik): tempat sudah terlihat saat namanya disebut.
+- Pola yang baik:
+  1. **Pembuka lebar**: bingkai seluruh kawasan cerita, label 2–4 kota utama, pita tanggal.
+  2. **Masuk**: zoom ke tempat yang sedang diceritakan; tokoh/pasukan muncul saat disebut.
+  3. **Gerak**: rute tergambar dan pasukan/tokoh berjalan saat narasi menceritakan perjalanan.
+  4. **Puncak**: kamera dekat di medan; formasi berhadapan; `buyar` untuk pihak yang kalah.
+  5. **Penutup**: zoom keluar; bila relevan, transisi ke peta modern ("tempat itu kini berada di …").
+- Jangan biarkan layar statis lebih dari ±8 detik tanpa perubahan bingkai, label baru, atau gerak benda.
+- Selingi jauh–dekat: setelah zoom dekat yang lama, beri adegan lebar supaya penonton tetap tahu arah.
+
+## Kamera
+
+- Bingkai berisi semua yang sedang dibicarakan — tidak lebih. Terlalu jauh = label kecil dan pasukan
+  menjadi titik; terlalu dekat = kehilangan konteks.
+- Untuk dua tempat yang berjauhan, bingkai keduanya (`bingkai: [a, b]`), lalu dekati salah satunya.
+- Medan perang: bingkai titik kedua pasukan (koordinat sedikit berjauhan, ±5–15 km) agar formasi tidak
+  saling menimpa; mesin memakai peta detail dan formasi ukuran penuh saat kamera dekat.
+- Zoom-out besar (mis. Mesir sampai Persia) pakai `zoom` 0.8–0.9 agar label tepi tidak terpotong.
+
+## Label
+
+- Tempat yang disebut narasi + 1–2 tempat orientasi (kota besar terdekat). Hindari lebih dari ±6 label
+  sekaligus.
+- `besar` untuk tempat utama adegan (mis. Badar saat perang), `sedang` (bawaan) umumnya, `kecil` untuk
+  orientasi.
+- Tempat yang belum berdiri pada tahun cerita jangan diberi label di peta kuno (validasi memperingatkan
+  bila `berdiri` diketahui). Gunakan nama sesuai zaman (Yatsrib sebelum hijrah, Madinah sesudahnya —
+  lewat `storyboard.tempat` penimpa nama).
+
+## Warna kubu
+
+Konsisten sepanjang video; pihak utama (biasanya kaum Muslimin) hijau `#3f7a3a`; lawan merah bata
+`#9b2d24`; pihak ketiga coklat `#a4522c` / ungu `#6b3d7a` / biru tua `#2f5d8a`.
+
+## Peta kuno vs modern
+
+- Bawaan kuno: tanpa batas negara modern (tidak relevan untuk masa lalu).
+- Modern hanya untuk menjelaskan "sekarang" (nama negara/kota hari ini). Transisi dulu-sekarang 3–5 detik.
+- Wilayah kekuasaan (`wilayah`) untuk adegan yang membicarakan kekuasaan/perbatasan; jangan dipasang
+  terus-menerus bila tidak dibicarakan (membuat peta ramai).
+
+## Yang belum didukung mesin (jangan dijanjikan)
+
+Gelembung dialog, panel kertas (ayat/silsilah), efek malam, kilat/hujan, pilar cahaya, ikon tempat
+(tenda, Ka'bah, sumur), citra satelit dekat. Bila narasi sangat membutuhkannya, visualkan dengan yang
+ada (label, tokoh, kamera) dan catat sebagai usulan untuk pengguna.

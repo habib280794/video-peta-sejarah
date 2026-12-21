@@ -134,6 +134,17 @@ export type Storyboard = {
   tokoh?: Record<string, Tokoh>;
   /** Logo transparan kanan bawah (path di folder proyek). */
   logo?: string;
+  /** Audio. Path relatif ke folder proyek. */
+  audio?: {
+    /** Narasi (wajib untuk video akhir): mp3/wav/m4a/flac/ogg. */
+    narasi?: string;
+    /** Musik latar (opsional), diulang sepanjang video. */
+    musik?: string;
+    /** Level musik saat ada narasi, relatif terhadap narasi (dB). Bawaan -18 (pedoman: -15 s.d. -20). */
+    musikDb?: number;
+    /** Musik naik 6 dB di jeda narasi (bawaan: ya). */
+    ducking?: boolean;
+  };
   adegan: Adegan[];
 };
 

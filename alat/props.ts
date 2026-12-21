@@ -6,9 +6,10 @@ import { bacaSrt } from '../engine/src/srt';
 import type { PropsVideo, Storyboard, WilayahPeta } from '../engine/src/tipe';
 import { ada } from './unduh';
 import { gabungTempat } from './tempat';
+import { hitungDurasi } from './media';
 
 export async function buatProps(folder: string): Promise<PropsVideo> {
-  const sb: Storyboard = JSON.parse(await readFile(path.join(folder, 'storyboard.json'), 'utf8'));
+  const sb: Storyboard = JSON.parse((await readFile(path.join(folder, 'storyboard.json'), 'utf8')).replace(/^\uFEFF/, ''));
   const fileSrt = path.join(folder, sb.srt ?? 'input/subtitle.srt');
   const subtitle = bacaSrt(await readFile(fileSrt, 'utf8'));
   if (!subtitle.length) throw new Error(`SRT kosong: ${fileSrt}`);
@@ -35,8 +36,8 @@ export async function buatProps(folder: string): Promise<PropsVideo> {
       }
   }
 
-  // Durasi sementara: akhir subtitle terakhir + 1 detik. (Nanti: durasi audio narasi.)
-  const durasi = subtitle[subtitle.length - 1].selesai + 1;
+  // Durasi: sepanjang narasi (bila ada), paling sedikit sampai subtitle terakhir + 1 detik.
+  const durasi = await hitungDurasi(folder, sb, subtitle);
   const props: PropsVideo = { storyboard: { ...sb, tempat }, subtitle, peta, durasi };
   await writeFile(path.join(folder, 'props.json'), JSON.stringify(props));
   return props;

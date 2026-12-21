@@ -15,6 +15,8 @@ Font (OFL, ada di `engine/src/font/` beserta lisensinya): Gochi Hand (nama tempa
 
 ```
 npm install                              sekali saja
+npm run buat  -- <folder-proyek>         SEMUA tahap: periksa -> peta -> render -> audio -> MP4 + kredit.txt
+npm run validasi -- <folder> [--akhir]   periksa storyboard (pesan galat beralamat)
 npm run peta  -- <folder-proyek>         buat gambar peta dari storyboard.json
 npm run props -- <folder-proyek>         gabungkan storyboard + SRT + peta -> props.json
 npm run cek   -- <folder-proyek> [detik] gambar uji + lembar kontak di out/cek/
@@ -37,7 +39,8 @@ npm run studio                           buka Remotion Studio (pratinjau)
 Satu `package.json` di akar repo (cukup sekali `npm install` untuk engine dan alat).
 
 ```
-skill/        SKILL.md (sutradara) + references/ (gaya, storyboard, kamera, audio, lisensi)
+SKILL.md      petunjuk sutradara untuk Claude (folder repo = folder skill)
+referensi/    storyboard.md (skema), gaya.md (visual & adab), sumber.md (lisensi & koordinat)
 engine/       template proyek Remotion
   src/komponen/  Panggung, Pasukan, PapanTokoh, Gelembung, PanelKertas, PitaTanggal,
                  LabelTempat, Rute, Malam, Kilat, Subtitle, Logo, KreditPeta
@@ -45,7 +48,7 @@ engine/       template proyek Remotion
   src/kamera.ts  log-zoom + drift
   src/proyeksi.ts lintang-bujur → piksel
   src/tema.ts    warna & font
-alat/         peta.ts, props.ts, cek.ts (sudah); validasi.ts, audio.ts, buat.ts (menyusul)
+alat/         buat.ts, validasi.ts, peta.ts, props.ts, cek.ts, audio.ts, media.ts, vektor.ts, tempat.ts
               (pembaca SRT ada di engine/src/srt.ts karena dipakai bersama)
 contoh/badar/ storyboard + SRT pendek untuk uji
 proyek/       (tidak di-commit) satu folder per video
