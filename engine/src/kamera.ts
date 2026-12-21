@@ -39,6 +39,41 @@ function hermite(ts: number[], vs: number[], ms: number[], t: number): number {
   );
 }
 
+/** Nilai kunci (tanpa drift) pada waktu t: x, y, zoom. */
+export function nilaiKunci(kunci: Kunci[], t: number): { x: number; y: number; zoom: number } {
+  const ks = [...kunci].sort((a, b) => a.t - b.t);
+  const ts = ks.map((k) => k.t);
+  const kanal = (f: (k: Kunci) => number) => {
+    const vs = ks.map(f);
+    return ks.length === 1 ? vs[0] : hermite(ts, vs, tangen(ts, vs), t);
+  };
+  return { x: kanal((k) => k.x), y: kanal((k) => k.y), zoom: Math.exp(kanal((k) => Math.log(k.zoom))) };
+}
+
+/** Kunci mentah dari storyboard, sudah dalam piksel peta. */
+export type KunciMentah = Kunci & { dariSrt: boolean; lama?: number };
+
+/**
+ * Susun kunci final. Kunci yang dipicu subtitle ("srt:N") menjadi dua kunci:
+ * diam di posisi sebelumnya sampai (t - mendahului), lalu bergerak dan tiba `lama` detik kemudian.
+ */
+export function susunKunci(mentah: KunciMentah[], lead: number, awalAdegan: number): Kunci[] {
+  const hasil: Kunci[] = [];
+  for (const k of [...mentah].sort((a, b) => a.t - b.t)) {
+    const akhirSebelum = hasil.length ? hasil[hasil.length - 1].t : -Infinity;
+    if (!k.dariSrt || !hasil.length) {
+      // Kunci pertama yang dipicu subtitle: tetap mulai dari awal adegan.
+      const t = !hasil.length && k.dariSrt ? awalAdegan : Math.max(k.t, akhirSebelum + 0.05);
+      hasil.push({ t, x: k.x, y: k.y, zoom: k.zoom });
+      continue;
+    }
+    const mulai = Math.max(k.t - lead, akhirSebelum);
+    if (mulai > akhirSebelum + 0.05) hasil.push({ t: mulai, ...nilaiKunci(hasil, mulai) });
+    hasil.push({ t: mulai + Math.max(0.3, k.lama ?? 2), x: k.x, y: k.y, zoom: k.zoom });
+  }
+  return hasil;
+}
+
 export type Layar = {
   lebar: number;
   tinggi: number;
@@ -56,15 +91,10 @@ export function hitungKamera(
   peta: { lebar: number; tinggi: number },
   layar: Layar,
 ): Kamera {
-  const ks = [...kunci].sort((a, b) => a.t - b.t);
-  const ts = ks.map((k) => k.t);
-  const kanal = (f: (k: Kunci) => number) => {
-    const vs = ks.map(f);
-    return ks.length === 1 ? vs[0] : hermite(ts, vs, tangen(ts, vs), t);
-  };
-  let x = kanal((k) => k.x);
-  let y = kanal((k) => k.y);
-  let lnZoom = kanal((k) => Math.log(k.zoom));
+  const n = nilaiKunci(kunci, t);
+  let x = n.x;
+  let y = n.y;
+  let lnZoom = Math.log(n.zoom);
 
   // Drift: dorong masuk ±3 % sepanjang adegan + geser sangat pelan.
   const dur = Math.max(0.001, adegan.selesai - adegan.mulai);

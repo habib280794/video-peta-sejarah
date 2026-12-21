@@ -5,7 +5,7 @@
 import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import sharp from 'sharp';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { buatProps } from './props';
 
@@ -34,6 +34,10 @@ async function utama() {
 
   const keluar = path.join(folder, 'out', 'cek');
   await mkdir(keluar, { recursive: true });
+  // Hapus gambar uji lama supaya tidak tercampur dengan hasil baru.
+  for (const f of await readdir(keluar)) {
+    if (/^f_.*\.png$/.test(f) || f === 'lembar.jpg') await rm(path.join(keluar, f));
+  }
   const file: { detik: number; path: string }[] = [];
   for (const d of daftar) {
     const frame = Math.min(komposisi.durationInFrames - 1, Math.round(d * fps));

@@ -2,6 +2,9 @@
 import React from 'react';
 import { FONT } from '../tema';
 
+/** Ukuran huruf kredit pada 1080p. Aturan: tidak boleh di bawah 18 px agar tetap terbaca. */
+export const UKURAN_KREDIT = 20;
+
 export const KreditPeta: React.FC<{ kredit: string[] }> = ({ kredit }) => (
   <div
     style={{
@@ -11,7 +14,7 @@ export const KreditPeta: React.FC<{ kredit: string[] }> = ({ kredit }) => (
       maxWidth: 900,
       textAlign: 'right',
       fontFamily: FONT.teks,
-      fontSize: 20,
+      fontSize: Math.max(18, UKURAN_KREDIT),
       fontWeight: 500,
       lineHeight: 1.25,
       color: 'rgba(250, 244, 230, 0.85)',

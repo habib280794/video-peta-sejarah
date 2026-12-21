@@ -5,6 +5,7 @@ import React from 'react';
 import { spring, useVideoConfig } from 'remotion';
 import { usePanggung } from './Panggung';
 import { FONT, WARNA } from '../tema';
+import { TeksCampur } from './TeksCampur';
 
 const UKURAN = { kecil: 58, sedang: 84, besar: 120 } as const;
 
@@ -89,7 +90,7 @@ export const LabelTempat: React.FC<{
       <div
         style={{ ...teks, color: WARNA.bayangan, filter: `blur(${fs * 0.07}px)`, marginTop: fs * 0.05, marginLeft: fs * 0.03 }}
       >
-        {nama}
+        <TeksCampur teks={nama} />
       </div>
       {/* huruf kapur (ditebalkan dengan garis tepi warna sama, lalu dikasarkan filter) */}
       <div
@@ -100,7 +101,7 @@ export const LabelTempat: React.FC<{
           filter: 'url(#kapur)',
         }}
       >
-        {nama}
+        <TeksCampur teks={nama} />
       </div>
     </div>
   );

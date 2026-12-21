@@ -27,9 +27,9 @@
       "peta": "hijaz",
       "kamera": [
         { "t": "awal", "bingkai": ["madinah", "badar", "makkah"] },
-        { "t": "akhir", "pusat": "madinah", "zoom": 2.2 }
+        { "t": "srt:2", "pusat": "madinah", "zoom": 2.2, "lama": 3 }
       ],
-      "label": [{ "tempat": "madinah" }, { "tempat": "makkah" }, { "tempat": "badar", "ukuran": "kecil" }]
+      "label": [{ "tempat": "madinah" }, { "tempat": "badar" }, { "tempat": "makkah" }]
     },
     {
       "id": "a02",
@@ -37,8 +37,8 @@
       "peta": "hijaz",
       "kamera": [
         { "t": "awal", "pusat": "madinah", "zoom": 2.2 },
-        { "t": "srt:3+3.0", "pusat": "badar", "zoom": 2.6 },
-        { "t": "akhir", "bingkai": ["badar", "makkah"] }
+        { "t": "srt:3", "pusat": "badar", "zoom": 2.6, "lama": 3 },
+        { "t": "srt:4", "bingkai": ["badar", "makkah"], "lama": 2.5 }
       ],
       "label": [{ "tempat": "madinah" }, { "tempat": "badar" }, { "tempat": "makkah", "mulai": "srt:4" }]
     }

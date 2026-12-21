@@ -8,9 +8,10 @@ export const WARNA = {
 };
 
 export const FONT = {
+  // Amiri tetap di daftar sebagai jaring pengaman; potongan Arab diberi Amiri eksplisit oleh <TeksCampur>.
   kapur: 'GochiHand, Amiri, cursive',
   teks: 'NotoSans, Amiri, sans-serif',
-  arab: 'Amiri, serif',
+  arab: 'Amiri',
 };
 
 /** Tinggi pita subtitle (px pada 1080p). Peta & label menghindari area ini. */

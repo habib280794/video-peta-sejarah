@@ -10,11 +10,26 @@ export const cueNo = (subs: Cue[], no: number) => {
   return c;
 };
 
-/** Rentang waktu tiap adegan: mulai di awal subtitle pertamanya, selesai saat adegan berikutnya mulai. */
+/** Detik gambar mendahului narasi. */
+export const mendahului = (sb: Storyboard) => sb.kameraMendahului ?? 1;
+
+/**
+ * Rentang waktu tiap adegan: mulai `mendahului` detik sebelum subtitle pertamanya
+ * (gambar sedikit mendahului narasi), selesai saat adegan berikutnya mulai.
+ */
 export function rentangAdegan(sb: Storyboard, subs: Cue[], durasi: number): RentangAdegan[] {
-  const mulai = sb.adegan.map((a, i) => (i === 0 ? 0 : cueNo(subs, a.srt[0]).mulai));
+  const lead = mendahului(sb);
+  const mulai: number[] = [];
+  sb.adegan.forEach((a, i) => {
+    if (i === 0) return mulai.push(0);
+    const m = Math.max(mulai[i - 1] + 0.5, cueNo(subs, a.srt[0]).mulai - lead);
+    mulai.push(m);
+  });
   return mulai.map((m, i) => ({ mulai: m, selesai: i + 1 < mulai.length ? mulai[i + 1] : durasi }));
 }
+
+/** Apakah acuan waktu mengacu ke subtitle ("srt:N..."). */
+export const dariSrt = (acuan: AcuanWaktu) => typeof acuan === 'string' && acuan.trim().startsWith('srt:');
 
 /** Acuan waktu -> detik absolut, dalam konteks satu adegan. */
 export function keDetik(acuan: AcuanWaktu, subs: Cue[], r: RentangAdegan): number {

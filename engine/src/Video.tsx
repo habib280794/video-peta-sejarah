@@ -2,15 +2,16 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Adegan, Lokasi, PropsVideo } from './tipe';
-import { bingkaiKeKunci, hitungKamera, type Kunci, type Layar } from './kamera';
+import { bingkaiKeKunci, hitungKamera, susunKunci, type KunciMentah, type Layar } from './kamera';
 import { latlonKePiksel, type MetaPeta } from './proyeksi';
-import { keDetik, rentangAdegan, type RentangAdegan } from './waktu';
+import { dariSrt, keDetik, mendahului, rentangAdegan, type RentangAdegan } from './waktu';
 import { muatFont } from './font';
 import { PITA_SUBTITLE } from './tema';
 import { Panggung } from './komponen/Panggung';
 import { FilterKapur } from './komponen/FilterKapur';
 import { LabelTempat } from './komponen/LabelTempat';
 import { KreditPeta } from './komponen/KreditPeta';
+import { FilmTua } from './komponen/FilmTua';
 import { Subtitle, pecahCue } from './komponen/Subtitle';
 
 muatFont();
@@ -40,16 +41,18 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
     if (!tp) throw new Error(`Tempat "${l}" tidak ada di daftar "tempat"`);
     return tp.latlon;
   };
-  const kunci: Kunci[] = adegan.kamera.map((k) => {
+  const mentah: KunciMentah[] = adegan.kamera.map((k) => {
     const t_ = keDetik(k.t, subtitle, r);
+    const dasar = { t: t_, dariSrt: dariSrt(k.t), lama: k.lama };
     if (k.bingkai?.length) {
       const b = bingkaiKeKunci(k.bingkai.map((l) => latlonKePiksel(keLatlon(l), meta)), meta, layar);
-      return { t: t_, x: b.x, y: b.y, zoom: Math.max(1, b.zoom * (k.zoom ?? 1)) };
+      return { ...dasar, x: b.x, y: b.y, zoom: Math.max(1, b.zoom * (k.zoom ?? 1)) };
     }
     if (!k.pusat) throw new Error(`Adegan "${adegan.id}": kunci kamera perlu "pusat" atau "bingkai"`);
     const [x, y] = latlonKePiksel(keLatlon(k.pusat), meta);
-    return { t: t_, x, y, zoom: k.zoom ?? 1 };
+    return { ...dasar, x, y, zoom: k.zoom ?? 1 };
   });
+  const kunci = susunKunci(mentah, mendahului(sb), r.mulai);
   const kam = hitungKamera(kunci, t, r, meta, layar);
 
   // Label yang sudah tampil di adegan sebelumnya (peta sama) tidak dimunculkan ulang.
@@ -78,6 +81,8 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
           );
         })}
       </Panggung>
+      {/* vignette, sapuan sepia, grain: di atas peta & label, di bawah kredit & subtitle */}
+      <FilmTua />
       <KreditPeta kredit={meta.kredit} />
       {pakaiSubtitle && <Subtitle cues={cues} t={t} tinggiPita={layar.pita} />}
     </AbsoluteFill>

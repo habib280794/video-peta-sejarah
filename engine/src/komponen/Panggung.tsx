@@ -54,13 +54,6 @@ export const Panggung: React.FC<{
           transform: `translate(${tx}px, ${ty}px) scale(${kam.skala})`,
         }}
       />
-      {/* vignette lembut: tepi lebih gelap, menegaskan nuansa peta tua */}
-      <AbsoluteFill
-        style={{
-          background:
-            'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(0,0,0,0) 55%, rgba(25,15,5,0.45) 100%)',
-        }}
-      />
       <Konteks.Provider value={nilai}>{children}</Konteks.Provider>
     </AbsoluteFill>
   );

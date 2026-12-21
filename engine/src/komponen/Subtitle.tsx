@@ -4,6 +4,7 @@ import React from 'react';
 import { interpolate } from 'remotion';
 import type { Cue } from '../tipe';
 import { FONT, WARNA } from '../tema';
+import { TeksCampur, panjangSetara } from './TeksCampur';
 
 const UKURAN_HURUF = 44;
 const UKURAN_MIN = 34;
@@ -11,7 +12,7 @@ const LEBAR_MAKS = 1720;
 // Perkiraan lebar rata-rata satu karakter Noto Sans 600 (dalam em). Sengaja sedikit longgar.
 const LEBAR_KARAKTER = 0.56;
 
-const perkiraanLebar = (teks: string, fs: number) => teks.length * LEBAR_KARAKTER * fs;
+const perkiraanLebar = (teks: string, fs: number) => panjangSetara(teks) * LEBAR_KARAKTER * fs;
 
 /** Pecah cue yang tidak muat satu baris (pada ukuran minimum) jadi dua, waktu dibagi sebanding panjang teks. */
 export function pecahCue(cues: Cue[]): Cue[] {
@@ -44,7 +45,7 @@ export const Subtitle: React.FC<{ cues: Cue[]; t: number; tinggiPita: number }> 
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const fs = Math.max(UKURAN_MIN, Math.min(UKURAN_HURUF, LEBAR_MAKS / (c.teks.length * LEBAR_KARAKTER)));
+  const fs = Math.max(UKURAN_MIN, Math.min(UKURAN_HURUF, LEBAR_MAKS / (panjangSetara(c.teks) * LEBAR_KARAKTER)));
   return (
     <div
       style={{
@@ -71,7 +72,7 @@ export const Subtitle: React.FC<{ cues: Cue[]; t: number; tinggiPita: number }> 
           marginTop: 14,
         }}
       >
-        {c.teks}
+        <TeksCampur teks={c.teks} />
       </div>
     </div>
   );

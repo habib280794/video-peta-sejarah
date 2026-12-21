@@ -205,16 +205,23 @@ async function petaRegional(e: EntriPeta, folder: string): Promise<MetaPeta> {
       const nl = Math.hypot(dzdx, dzdy, 1);
       const bayang = jepit((-dzdx * Lx - dzdy * Ly + Lz) / nl / Lz, 0, 1.6); // datar = 1
 
-      const kertas = 0.97 + 0.04 * derauNilai(x, y, 9) + 0.02 * (hash(x, y) - 0.5);
+      // Tekstur kertas tua: bercak besar + serat memanjang + bintik halus.
+      const kertas =
+        0.95 +
+        0.07 * derauNilai(x, y, 90) +
+        0.03 * derauNilai(x, y, 14) +
+        0.02 * derauNilai(x * 0.15, y * 2.2, 6) +
+        0.03 * (hash(x, y) - 0.5);
       let r: number, g: number, b: number;
 
       // darat
       const bujur = xKeBujur(asalX + x + 0.5, z);
       const [nr, ng, nb] = warnaNE2(lintang, bujur);
       const l = (0.299 * nr + 0.587 * ng + 0.114 * nb) / 255;
-      const [sr, sg, sb] = sepia(jepit(l * 0.92));
-      // bagian terang dibatasi supaya label putih tetap terbaca di atas peta
-      const m = jepit(0.36 + 0.64 * bayang, 0.28, 1.12);
+      // kontras darat dinaikkan (kurva di sekitar nilai tengah)
+      const [sr, sg, sb] = sepia(jepit(0.5 + (l * 0.92 - 0.5) * 1.3));
+      // relief lebih tegas; bagian terang tetap dibatasi supaya label putih terbaca
+      const m = jepit(0.28 + 0.74 * bayang, 0.22, 1.12);
       const dr = campur(sr, nr, 0.2) * m;
       const dg = campur(sg, ng, 0.2) * m;
       const db = campur(sb, nb, 0.2) * m;
