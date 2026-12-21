@@ -1,0 +1,6 @@
+{
+  "_tentang": "Nama sungai per mode peta. 'ne' = nilai kolom name di Natural Earth (ne_10m_rivers_lake_centerlines). Sungai lain tetap digambar, tapi tanpa label.",
+  "dijlah": { "ne": ["Tigris"], "kuno": "Dijlah", "modern": "Tigris" },
+  "furat": { "ne": ["Euphrates"], "kuno": "Furat", "modern": "Efrat" },
+  "nil": { "ne": ["Nile"], "kuno": "Nil", "modern": "Nil" }
+}

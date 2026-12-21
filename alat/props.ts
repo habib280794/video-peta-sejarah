@@ -1,27 +1,43 @@
-// Gabungkan storyboard + SRT + data peta jadi props.json untuk Remotion.
+// Gabungkan storyboard + gazetteer + SRT + data peta jadi props.json untuk Remotion.
 //   npm run props -- <folder-proyek>
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { bacaSrt } from '../engine/src/srt';
-import type { PropsVideo, Storyboard } from '../engine/src/tipe';
-import type { MetaPeta } from '../engine/src/proyeksi';
+import type { PropsVideo, Storyboard, WilayahPeta } from '../engine/src/tipe';
 import { ada } from './unduh';
+import { gabungTempat } from './tempat';
 
 export async function buatProps(folder: string): Promise<PropsVideo> {
-  const storyboard: Storyboard = JSON.parse(await readFile(path.join(folder, 'storyboard.json'), 'utf8'));
-  const fileSrt = path.join(folder, storyboard.srt ?? 'input/subtitle.srt');
+  const sb: Storyboard = JSON.parse(await readFile(path.join(folder, 'storyboard.json'), 'utf8'));
+  const fileSrt = path.join(folder, sb.srt ?? 'input/subtitle.srt');
   const subtitle = bacaSrt(await readFile(fileSrt, 'utf8'));
   if (!subtitle.length) throw new Error(`SRT kosong: ${fileSrt}`);
+  const tempat = await gabungTempat(sb);
 
-  const peta: Record<string, MetaPeta> = {};
-  for (const p of storyboard.peta) {
-    const f = path.join(folder, 'peta', `${p.id}.json`);
-    if (!(await ada(f))) throw new Error(`Peta "${p.id}" belum dibuat. Jalankan dulu: npm run peta -- ${folder}`);
-    peta[p.id] = JSON.parse(await readFile(f, 'utf8'));
+  const fileIndeks = path.join(folder, 'peta', 'peta.json');
+  if (!(await ada(fileIndeks))) throw new Error(`Peta belum dibuat. Jalankan dulu: npm run peta -- ${folder}`);
+  const indeks = JSON.parse(await readFile(fileIndeks, 'utf8'));
+  if (indeks.versi !== 2) throw new Error(`peta/peta.json versi lama. Jalankan ulang: npm run peta -- ${folder}`);
+  const peta: WilayahPeta[] = [];
+  for (const w of indeks.wilayah) {
+    const vektor = JSON.parse(await readFile(path.join(folder, w.vektor), 'utf8'));
+    peta.push({ ...w, vektor });
   }
+  for (const a of sb.adegan) {
+    if (!peta.some((w) => w.adegan.includes(a.id)))
+      throw new Error(`Adegan "${a.id}" belum punya peta (storyboard berubah?). Jalankan ulang: npm run peta -- ${folder}`);
+    // Peringatan anakronisme: kota yang belum berdiri pada tahun wilayah adegan.
+    if (a.wilayah && a.peta !== 'modern')
+      for (const l of a.label ?? []) {
+        const b = tempat[l.tempat]?.berdiri;
+        if (b && b > a.wilayah)
+          console.warn(`Perhatian: adegan ${a.id} (tahun ${a.wilayah}) memberi label "${tempat[l.tempat].nama}", yang baru berdiri ${b}.`);
+      }
+  }
+
   // Durasi sementara: akhir subtitle terakhir + 1 detik. (Nanti: durasi audio narasi.)
   const durasi = subtitle[subtitle.length - 1].selesai + 1;
-  const props: PropsVideo = { storyboard, subtitle, peta, durasi };
+  const props: PropsVideo = { storyboard: { ...sb, tempat }, subtitle, peta, durasi };
   await writeFile(path.join(folder, 'props.json'), JSON.stringify(props));
   return props;
 }

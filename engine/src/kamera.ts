@@ -134,13 +134,20 @@ export function bingkaiKeKunci(
   const lebarPandang = layar.lebar - 2 * margin.x;
   const tinggiPandang = layar.tinggi - layar.pita - margin.atas - margin.bawah;
   const skala = Math.min(lebarPandang / Math.max(1, x1 - x0), tinggiPandang / Math.max(1, y1 - y0));
-  // Satu titik saja: pakai zoom sedang.
-  const zoom = titik.length === 1 ? 2 : Math.min(6, Math.max(1, skala / cover));
+  // Satu titik saja: pakai zoom sedang. Batas atas besar: peta detail dibuat otomatis untuk zoom dekat.
+  const zoom = titik.length === 1 ? 2 : Math.min(64, Math.max(1, skala / cover));
   // Geser pusat ke bawah agar sisa ruang atas (untuk papan) seimbang dengan bawah.
   const skalaAkhir = cover * zoom;
   const geserY = (margin.atas - margin.bawah) / 2 / skalaAkhir;
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - geserY, zoom };
 }
+
+/**
+ * Peta detail level d (zoom ubin dasar + d) mulai muncul saat skala layar (px layar per px peta dasar)
+ * mencapai ambang ini, dan tampil penuh di 4/3 kalinya. Dipakai alat/peta.ts (untuk tahu kapan
+ * detail dibutuhkan) dan Panggung (untuk memudarkannya masuk).
+ */
+export const ambangDetail = (d: number) => 0.75 * 2 ** (d - 1);
 
 /** Satu-satunya fungsi dunia -> layar. Semua yang menempel di peta lewat sini. */
 export const keLayar = (kam: Kamera, layar: Layar, px: number, py: number): [number, number] => {

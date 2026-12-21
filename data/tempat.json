@@ -1,0 +1,121 @@
+{
+  "_tentang": {
+    "isi": "Gazetteer tempat bersejarah. Storyboard cukup menyebut id-nya (mis. \"kufah\"); storyboard boleh menimpa atau menambah tempat di bagian \"tempat\".",
+    "kolom": {
+      "nama": "nama yang dipakai di mode peta kuno (ejaan Indonesia untuk sejarah Islam)",
+      "namaModern": "nama di mode peta modern; null = tidak ada padanan modern (label hilang saat peta modern)",
+      "alias": "nama lain/ejaan lain, untuk pencarian",
+      "latlon": "[lintang, bujur] desimal",
+      "ketelitian": "\"tepat\" (kota/situs yang jelas) atau \"perkiraan\" (medan perang, situs yang diperdebatkan)",
+      "negaraModern": "negara tempat itu sekarang",
+      "berdiri": "tahun Masehi kota didirikan, kalau sesudah abad ke-6 (untuk peringatan anakronisme)",
+      "sumber": "asal koordinat: Wikidata (CC0) + Pleiades (CC BY) bila ada"
+    },
+    "diperiksa": "2026-12-21"
+  },
+  "makkah": {
+    "nama": "Makkah", "namaModern": "Makkah", "alias": ["Mekah", "Mecca", "Bakkah"],
+    "latlon": [21.4225, 39.8261], "ketelitian": "tepat", "negaraModern": "Arab Saudi",
+    "sumber": ["Wikidata Q5806", "Pleiades 29652"]
+  },
+  "madinah": {
+    "nama": "Madinah", "namaModern": "Madinah", "alias": ["Yatsrib", "Medina", "Al-Madinah al-Munawwarah"],
+    "latlon": [24.47, 39.61], "ketelitian": "tepat", "negaraModern": "Arab Saudi",
+    "sumber": ["Wikidata Q35484", "Pleiades 814688"]
+  },
+  "badar": {
+    "nama": "Badar", "namaModern": "Badr", "alias": ["Badr", "Badr Hunayn"],
+    "latlon": [23.78, 38.7906], "ketelitian": "tepat", "negaraModern": "Arab Saudi",
+    "sumber": ["Wikidata Q27256"]
+  },
+  "uhud": {
+    "nama": "Uhud", "namaModern": "Gunung Uhud", "alias": ["Jabal Uhud", "Mount Uhud"],
+    "latlon": [24.5103, 39.6139], "ketelitian": "tepat", "negaraModern": "Arab Saudi",
+    "sumber": ["Wikidata Q1436040"]
+  },
+  "khaibar": {
+    "nama": "Khaibar", "namaModern": "Khaybar", "alias": ["Khaybar", "Khaiber"],
+    "latlon": [25.6986, 39.2925], "ketelitian": "tepat", "negaraModern": "Arab Saudi",
+    "sumber": ["Wikidata Q27125", "Pleiades 814683"]
+  },
+  "tabuk": {
+    "nama": "Tabuk", "namaModern": "Tabuk", "alias": ["Tabouk"],
+    "latlon": [28.3972, 36.5789], "ketelitian": "tepat", "negaraModern": "Arab Saudi",
+    "sumber": ["Wikidata Q244232"]
+  },
+  "damaskus": {
+    "nama": "Damaskus", "namaModern": "Damaskus", "alias": ["Dimasyq", "Damascus", "Syam"],
+    "latlon": [33.5131, 36.2919], "ketelitian": "tepat", "negaraModern": "Suriah",
+    "sumber": ["Wikidata Q3766", "Pleiades 678106"]
+  },
+  "yarmuk": {
+    "nama": "Yarmuk", "namaModern": null, "alias": ["Yarmouk", "Pertempuran Yarmuk"],
+    "latlon": [32.8142, 35.9547], "ketelitian": "perkiraan", "negaraModern": "Suriah/Yordania",
+    "catatan": "medan Pertempuran Yarmuk (636); letak persisnya diperdebatkan",
+    "sumber": ["Wikidata Q194226"]
+  },
+  "baitul-maqdis": {
+    "nama": "Baitul Maqdis", "namaModern": "Yerusalem", "alias": ["Al-Quds", "Iliya", "Aelia", "Jerusalem", "Yerusalem"],
+    "latlon": [31.7767, 35.2342], "ketelitian": "tepat", "negaraModern": "Palestina",
+    "sumber": ["Wikidata Q1218", "Pleiades 687928"]
+  },
+  "kufah": {
+    "nama": "Kufah", "namaModern": "Kufah", "alias": ["Kufa", "Al-Kufah"],
+    "latlon": [32.03, 44.40], "ketelitian": "tepat", "negaraModern": "Irak", "berdiri": 638,
+    "sumber": ["Wikidata Q186234"]
+  },
+  "hirah": {
+    "nama": "Hirah", "namaModern": null, "alias": ["Al-Hirah", "Hira"],
+    "latlon": [31.98, 44.39], "ketelitian": "tepat", "negaraModern": "Irak",
+    "catatan": "ibu kota Lakhmiyah; Kufah dibangun di dekatnya",
+    "sumber": ["Wikidata Q310799", "Pleiades 912800"]
+  },
+  "basrah": {
+    "nama": "Basrah", "namaModern": "Basra", "alias": ["Bashrah", "Basra", "Al-Basrah"],
+    "latlon": [30.515, 47.81], "ketelitian": "tepat", "negaraModern": "Irak", "berdiri": 636,
+    "sumber": ["Wikidata Q48195"]
+  },
+  "qadisiyah": {
+    "nama": "Qadisiyah", "namaModern": null, "alias": ["Al-Qadisiyyah", "Qadisiya", "Pertempuran Qadisiyah"],
+    "latlon": [31.5833, 44.50], "ketelitian": "perkiraan", "negaraModern": "Irak",
+    "catatan": "medan Pertempuran Qadisiyah (636/637); letak persisnya diperdebatkan",
+    "sumber": ["Wikidata Q836844"]
+  },
+  "madain": {
+    "nama": "Mada'in", "namaModern": "Salman Pak", "alias": ["Al-Mada'in", "Ctesiphon", "Ktesifon", "Tisfun"],
+    "latlon": [33.0936, 44.5808], "ketelitian": "tepat", "negaraModern": "Irak",
+    "catatan": "ibu kota Sasaniyah (Ctesiphon dan kota-kota kembarnya)",
+    "sumber": ["Wikidata Q192541", "Wikidata Q1378794", "Pleiades 893976"]
+  },
+  "baghdad": {
+    "nama": "Baghdad", "namaModern": "Bagdad", "alias": ["Bagdad", "Madinat as-Salam"],
+    "latlon": [33.3153, 44.3661], "ketelitian": "tepat", "negaraModern": "Irak", "berdiri": 762,
+    "sumber": ["Wikidata Q1530", "Pleiades 893952"]
+  },
+  "fustat": {
+    "nama": "Fustat", "namaModern": "Kairo", "alias": ["Al-Fustat", "Misr al-Fustat", "Kairo", "Cairo"],
+    "latlon": [30.005, 31.2375], "ketelitian": "tepat", "negaraModern": "Mesir", "berdiri": 641,
+    "sumber": ["Wikidata Q839456"]
+  },
+  "iskandariyah": {
+    "nama": "Iskandariyah", "namaModern": "Aleksandria", "alias": ["Alexandria", "Aleksandria", "Al-Iskandariyah"],
+    "latlon": [31.1975, 29.8925], "ketelitian": "tepat", "negaraModern": "Mesir",
+    "sumber": ["Wikidata Q87", "Pleiades 727070"]
+  },
+  "istakhr": {
+    "nama": "Istakhr", "namaModern": null, "alias": ["Estakhr", "Stakhr"],
+    "latlon": [29.9817, 52.9094], "ketelitian": "tepat", "negaraModern": "Iran",
+    "catatan": "kota suci keluarga Sasaniyah di Persis (Fars)",
+    "sumber": ["Wikidata Q862251"]
+  },
+  "nahawand": {
+    "nama": "Nahawand", "namaModern": "Nahavand", "alias": ["Nahavand", "Nihawand"],
+    "latlon": [34.1883, 48.3769], "ketelitian": "tepat", "negaraModern": "Iran",
+    "sumber": ["Wikidata Q720045"]
+  },
+  "isfahan": {
+    "nama": "Isfahan", "namaModern": "Isfahan", "alias": ["Ishfahan", "Esfahan", "Aspadana"],
+    "latlon": [32.6525, 51.6747], "ketelitian": "tepat", "negaraModern": "Iran",
+    "sumber": ["Wikidata Q42053", "Pleiades 902990"]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "versi": 1,
+  "judul": "Uji Peta Irak: kuno, zoom-out, dulu-sekarang",
+  "fps": 30,
+  "ukuran": [1920, 1080],
+  "subtitle": true,
+  "srt": "input/subtitle.srt",
+
+  "kubu": {
+    "muslim": { "warna": "#3f7a3a", "label": "Kaum Muslimin" },
+    "sasaniyah": { "warna": "#a4522c", "label": "Sasaniyah" }
+  },
+
+  "adegan": [
+    {
+      "id": "a01",
+      "srt": [1, 2],
+      "peta": "kuno",
+      "wilayah": 636,
+      "pitaTanggal": "636 M",
+      "kamera": [
+        { "t": "awal", "bingkai": ["kufah", "qadisiyah"], "zoom": 0.55 },
+        { "t": "srt:2", "bingkai": ["kufah", "qadisiyah"], "lama": 3 }
+      ],
+      "label": [{ "tempat": "kufah" }, { "tempat": "qadisiyah" }],
+      "rute": [{ "dari": "kufah", "ke": "qadisiyah", "kubu": "muslim", "mulai": "srt:2+0.5", "lama": 3, "lengkung": 0.12 }]
+    },
+    {
+      "id": "a02",
+      "srt": [3, 4],
+      "peta": "kuno",
+      "wilayah": 636,
+      "pitaTanggal": "636 M",
+      "kamera": [
+        { "t": "awal", "bingkai": ["kufah", "qadisiyah"] },
+        { "t": "srt:3", "bingkai": ["iskandariyah", "damaskus", "madain", "isfahan", "istakhr"], "zoom": 0.85, "lama": 4.5 }
+      ],
+      "label": [
+        { "tempat": "madain", "mulai": "srt:4" },
+        { "tempat": "damaskus", "mulai": "srt:3+3.1" },
+        { "tempat": "baitul-maqdis", "mulai": "srt:3+2.8" },
+        { "tempat": "kufah" },
+        { "tempat": "iskandariyah", "sisi": "bawah", "mulai": "srt:3+2.5" },
+        { "tempat": "qadisiyah" },
+        { "tempat": "isfahan", "mulai": "srt:4+0.6" },
+        { "tempat": "istakhr", "mulai": "srt:4+0.9" }
+      ]
+    },
+    {
+      "id": "a03",
+      "srt": [5, 5],
+      "peta": "kuno",
+      "wilayah": 636,
+      "pitaTanggal": "636 M",
+      "kamera": [
+        { "t": "awal", "bingkai": ["iskandariyah", "damaskus", "madain", "isfahan", "istakhr"], "zoom": 0.85 },
+        { "t": "srt:5", "bingkai": ["madain", "kufah", "basrah"], "lama": 3 }
+      ],
+      "label": [
+        { "tempat": "madain" },
+        { "tempat": "kufah" },
+        { "tempat": "qadisiyah" },
+        { "tempat": "basrah", "mulai": "srt:5+1.5" }
+      ]
+    },
+    {
+      "id": "a04",
+      "srt": [6, 6],
+      "peta": "modern",
+      "transisiPeta": 4,
+      "pitaTanggal": "Sekarang",
+      "kamera": [
+        { "t": "awal", "bingkai": ["madain", "kufah", "basrah"] },
+        { "t": "akhir", "bingkai": ["madain", "kufah", "basrah"], "zoom": 0.85 }
+      ],
+      "label": [{ "tempat": "madain" }, { "tempat": "kufah" }, { "tempat": "qadisiyah" }, { "tempat": "basrah" }]
+    }
+  ]
+}

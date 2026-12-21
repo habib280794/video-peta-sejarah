@@ -1,0 +1,72 @@
+{
+  "tahun": 636,
+  "judul": "Akhir 636 M (sesudah Yarmuk, menjelang Qadisiyah)",
+  "label": "batas perkiraan",
+  "kredit": "Wilayah 636: batas perkiraan (Shepherd 1923; pembanding OpenHistoricalMap)",
+  "catatan": [
+    "Poligon sengaja kasar dan boleh menjorok ke laut: mesin memotongnya dengan garis pantai peta.",
+    "Tepi barat Bizantium di Afrika Utara sengaja ditarik jauh ke barat (di luar peta wilayah ini); yang bermakna hanya batas selatan di Aswan (±24° LU).",
+    "Disederhanakan: kantong Bizantium di Kaisarea dan Baitul Maqdis (bertahan sampai 637–640) tidak dipisahkan.",
+    "Pembanding OpenHistoricalMap (CC0) relation 2849542 'Eastern Roman Empire 0635–0637': Suriah utara diletakkan di sekitar Antiokhia (±36,7° LU); di sini dipakai ±35,3–35,5° LU karena Hims sudah dikuasai pada 636. Selebihnya (Mesir, Anatolia, Mesopotamia hulu sampai Circesium) sejalan."
+  ],
+  "wilayah": [
+    {
+      "id": "islam",
+      "nama": "Wilayah Islam",
+      "warna": "#3f7a3a",
+      "label": [[25.2, 44.2], [29.6, 40.6]],
+      "sumber": [
+        "Urutan penaklukan: Hirah 633, Damaskus 634/636, Yarmuk Agustus 636, Ubullah ±636 (ringkasan sejarah umum)",
+        "Batas dengan Sasaniyah: tepi gurun di barat Efrat (pasukan Muslim berkemah di Qadisiyah)",
+        "Pembanding: OpenHistoricalMap rel. 2849542 (CC0)"
+      ],
+      "cincin": [
+        [35.45, 35.75], [35.45, 35.95], [35.30, 36.80], [35.25, 38.00], [35.40, 39.20], [35.40, 39.90],
+        [35.17, 40.43], [34.45, 40.95], [34.10, 41.80], [33.64, 42.70], [33.30, 43.50], [32.60, 44.00],
+        [32.00, 44.25], [31.58, 44.42], [31.10, 45.10], [30.75, 46.20], [30.50, 47.30], [30.45, 47.90],
+        [30.25, 48.10], [29.90, 48.60], [28.50, 49.60], [27.00, 51.00], [26.20, 53.50], [26.45, 56.45],
+        [25.00, 58.00], [22.00, 62.00], [14.00, 56.00], [12.00, 45.00], [12.60, 43.40], [14.50, 42.20],
+        [17.00, 40.50], [20.00, 38.60], [22.00, 37.60], [24.50, 36.00], [26.50, 34.90], [27.90, 34.60],
+        [28.50, 34.75], [29.40, 34.95], [29.55, 34.95], [31.28, 34.24], [31.40, 34.10], [32.50, 34.60],
+        [33.50, 35.10], [34.50, 35.60]
+      ]
+    },
+    {
+      "id": "bizantium",
+      "nama": "Bizantium",
+      "warna": "#6b3d7a",
+      "label": [[38.9, 33.0], [26.8, 30.6]],
+      "sumber": [
+        "Shepherd, Historical Atlas (1923), peta 'Europe and the East Roman Empire, 533–600' — batas Romawi Timur–Sasaniyah ±600, dipulihkan 628 (domain publik)",
+        "Mesir, Anatolia, Mesopotamia hulu (Edessa–Dara–Circesium): sejalan dengan OpenHistoricalMap rel. 2849542 (CC0)"
+      ],
+      "cincin": [
+        [31.28, 34.24], [29.55, 34.95], [29.40, 34.95], [28.50, 34.75], [27.90, 34.60], [26.50, 34.90],
+        [24.50, 36.00], [24.00, 35.70], [24.00, 32.90], [23.00, 25.00], [23.00, 10.00], [37.50, 10.00],
+        [41.00, 20.00], [42.50, 28.00], [43.00, 35.00], [41.80, 41.50], [41.20, 43.50],
+        [40.00, 44.50], [39.00, 44.40], [38.30, 43.50], [37.40, 42.00], [36.90, 40.95], [36.00, 40.85],
+        [35.17, 40.43], [35.40, 39.90], [35.40, 39.20], [35.25, 38.00], [35.30, 36.80], [35.45, 35.95],
+        [35.45, 35.75], [34.50, 35.60], [33.50, 35.10], [32.50, 34.60], [31.40, 34.10]
+      ]
+    },
+    {
+      "id": "sasaniyah",
+      "nama": "Sasaniyah",
+      "warna": "#a4522c",
+      "label": [[32.4, 53.2], [34.9, 46.9]],
+      "sumber": [
+        "Shepherd, Historical Atlas (1923), peta 'Europe and the East Roman Empire, 533–600' — batas barat dengan Romawi Timur (domain publik)",
+        "Batas dengan wilayah Islam: tepi gurun di barat Efrat, menjelang Qadisiyah (ringkasan sejarah umum)"
+      ],
+      "cincin": [
+        [35.17, 40.43], [36.00, 40.85], [36.90, 40.95], [37.40, 42.00], [38.30, 43.50], [39.00, 44.40],
+        [40.00, 44.50], [41.20, 45.50], [42.00, 47.80], [42.50, 49.50], [41.50, 50.50], [40.00, 53.00],
+        [38.50, 56.00], [37.80, 60.00], [37.50, 64.00], [35.00, 66.00], [30.00, 66.00], [25.20, 66.00],
+        [24.50, 62.00], [25.00, 58.00], [26.45, 56.45], [26.20, 53.50], [27.00, 51.00], [28.50, 49.60],
+        [29.90, 48.60], [30.25, 48.10], [30.45, 47.90], [30.50, 47.30], [30.75, 46.20], [31.10, 45.10],
+        [31.58, 44.42], [32.00, 44.25], [32.60, 44.00], [33.30, 43.50], [33.64, 42.70], [34.10, 41.80],
+        [34.45, 40.95]
+      ]
+    }
+  ]
+}

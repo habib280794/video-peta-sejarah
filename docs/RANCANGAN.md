@@ -56,7 +56,7 @@ proyek/       (tidak di-commit) satu folder per video
 1. Baca SRT → JSON.
 2. Claude menyusun `storyboard.json` dari isi narasi (koordinat tempat dicari dan dicatat sumbernya).
 3. (Opsional) **berhenti untuk review storyboard** oleh pengguna.
-4. Siapkan peta: unduh → potong per bbox → grading sepia.
+4. Siapkan peta **otomatis** (`npm run peta`): wilayah dihitung dari tempat di storyboard → unduh → potong → grading sepia → cache. Lihat "Mesin peta" di bawah.
 5. Render Remotion (gambar saja).
 6. Audio: narasi loudnorm, musik + ducking, SFX, jeda kilat → mix.
 7. Gabung video + audio, loudnorm akhir.
@@ -88,7 +88,33 @@ Tingkat atas: `tokoh` (nama, `jenis: "nabi"`, kubu, keterangan, gambar), `logo`.
 Benda yang sudah tampil di adegan sebelumnya (peta sama) tidak dianimasikan muncul ulang.
 Urutan lapisan di peta: rute → simbol pasukan → nama tempat → label pasukan → papan tokoh.
 
-Batas yang diketahui: di peta regional, dua pasukan yang berjarak < ±30 km saling bertumpuk. Adegan pertempuran memakai peta detail (Sentinel-2 2016, menyusul).
+Batas yang diketahui: dua pasukan yang berjarak < ±30 km tetap bertumpuk kalau kamera tidak didekatkan; dekatkan kamera (`bingkai`) dan mesin otomatis membuat peta detail.
+
+Bagian per adegan (mesin peta):
+
+| Isian | Contoh | Keterangan |
+|---|---|---|
+| `peta` | `"kuno"` (bawaan) / `"modern"` | kuno: tanpa batas negara, nama kuno gaya kapur. modern: batas + nama negara + kota modern (Natural Earth, sudut pandang Indonesia) |
+| `transisiPeta` | `4` | dulu-sekarang: lapisan peta berganti dari mode adegan sebelumnya selama 4 detik; kamera tetap berjalan |
+| `wilayah` | `636` | lapisan wilayah kekuasaan dari `data/wilayah/636.json` (hanya mode kuno), selalu berlabel "batas perkiraan" |
+| `sungai` | `false` | matikan sungai (bawaan: tampil) |
+
+Tingkat atas: daftar `peta` (bbox manual) **dihapus**. `tempat` sekarang hanya untuk tempat tambahan/penimpa; tempat umum diambil dari gazetteer `data/tempat.json`.
+Label: `sisi` otomatis (kanan, atau kiri bila akan keluar tepi kanan di posisi akhir kamera adegan). Label yang menimpa label lain memudar; **prioritas = urutan di daftar `label`**.
+
+## Mesin peta (otomatis, semua wilayah)
+
+1. Semua lokasi yang disebut adegan (kamera, label, tokoh, pasukan, rute) dikumpulkan.
+2. Adegan berurutan berbagi satu **peta dasar** selama rentangnya ≤ 50° bujur × 35° lintang; lebih dari itu → peta dasar baru. Peta dasar diberi margin 35 %, rasionya disamakan dengan layar, lebar ≥ 2600 px.
+3. Kamera tiap adegan **dijalankan lebih dulu** oleh alat peta (kode kamera yang sama dengan video). Bagian yang didekati kamera mendapat **peta detail** (zoom ubin +2, +4, …), yang muncul halus saat kamera mendekat. Peta detail transparan di laut lepas (laut dari peta dasar).
+4. Hasil gambar disimpan di `.cache/peta/` dengan kunci (wilayah, zoom, versi rumus); proyek lain di wilayah yang sama memakai ulang.
+5. Vektor (sungai, batas negara, nama negara, kota modern, wilayah kekuasaan) dipotong per peta dasar ke `peta/<id>.vektor.json`.
+6. Laut = elevasi < 0 **dan** air menurut Natural Earth II — supaya cekungan darat (Qattara, tepi Kaspia) tidak dicat laut, dan laut dekat pantai yang di ubin zoom tinggi bernilai 0 m tetap laut.
+
+Data di repo:
+- `data/tempat.json` — gazetteer: nama kuno, nama modern (`null` = tidak ada padanan), alias, lintang-bujur, ketelitian (`tepat`/`perkiraan`), tahun berdiri (peringatan anakronisme), sumber (Wikidata CC0 + Pleiades CC BY).
+- `data/sungai.json` — nama sungai per mode (kuno: Dijlah, Furat, Nil; modern: Tigris, Efrat, Nil).
+- `data/wilayah/<tahun>.json` — wilayah kekuasaan, digambar sendiri dari atlas domain publik; **setiap wilayah wajib punya `sumber`**, berkas punya `catatan` penyederhanaan dan pembanding. Baru tersedia: 636.
 
 ## Kredit peta
 
@@ -103,10 +129,16 @@ Batas yang diketahui: di peta regional, dua pasukan yang berjarak < ±30 km sali
 | AWS Terrain Tiles (terrarium) | relief / bayangan bukit, zoom dekat | bebas dengan atribusi | "Terrain Tiles: Mapzen/Tilezen, SRTM, GMTED, ETOPO1" |
 | EOX Sentinel-2 cloudless **2016** | citra zoom dekat | CC BY 4.0 (hanya edisi 2016; 2018+ NC) | "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)" |
 | OpenStreetMap | nama/koordinat tempat | ODbL | "© OpenStreetMap contributors" |
+| Natural Earth 10m vektor (sungai, `admin_0_countries_idn`, populated places) | sungai, batas & nama negara, kota modern | domain publik | "Natural Earth"; batas: "(sudut pandang Indonesia)" |
+| Wikidata | koordinat gazetteer | CC0 | dicatat per tempat (Q-id) |
+| Pleiades | pembanding situs kuno | CC BY | dicatat per tempat |
+| Shepherd, *Historical Atlas* (1923) | acuan menggambar wilayah kekuasaan | domain publik | dicatat per wilayah |
+| OpenHistoricalMap | pembanding wilayah kekuasaan | CC0 (bawaan; cek tag per objek) | dicatat di `catatan` |
 
+Ditolak untuk wilayah kekuasaan: *historical-basemaps* (GPL-3.0, hanya potongan tahun 600/700).
 Dilarang: Google Maps/Earth, Bing, Esri, Mapbox, Maxar, Planet, foto berita, citra buatan AI.
 Setiap unduhan dicatat (URL, tanggal) di `proyek/<nama>/peta/manifest.jsonl`.
-Tanpa garis batas negara modern (tidak relevan untuk abad ke-7).
+Batas negara modern hanya di mode `"modern"`.
 
 ## Pengamatan video referensi ("13 Maret 624", Celoteh Sejarah, 28 menit)
 

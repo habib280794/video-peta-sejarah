@@ -69,10 +69,22 @@ export type RuteAdegan = {
   jarak?: boolean; // label jarak (bawaan: tampil)
 };
 
+export type ModePeta = 'kuno' | 'modern';
+
 export type Adegan = {
   id: string;
   srt: [number, number];
-  peta: string;
+  /** Mode peta: "kuno" (bawaan; tanpa batas negara, nama kuno) atau "modern". */
+  peta?: ModePeta;
+  /**
+   * Transisi dulu-sekarang: lama (detik) peralihan dari mode adegan sebelumnya ke mode adegan ini,
+   * mulai di awal adegan. Kamera tetap berjalan; hanya lapisan peta yang berganti.
+   */
+  transisiPeta?: number;
+  /** Tahun lapisan wilayah kekuasaan (data/wilayah/<tahun>.json); hanya tampil di mode kuno. */
+  wilayah?: number;
+  /** Sungai besar + labelnya (bawaan: tampil). */
+  sungai?: boolean;
   kamera: KunciKamera[];
   label?: Label[];
   /** Teks pita tanggal kiri atas; baris baru dengan "\n". */
@@ -82,7 +94,19 @@ export type Adegan = {
   rute?: RuteAdegan[];
 };
 
-export type Tempat = { nama: string; latlon: [number, number] };
+/** Tempat (gazetteer data/tempat.json, bisa ditimpa/ditambah di storyboard). */
+export type Tempat = {
+  nama: string;
+  latlon: [number, number];
+  /** Nama di mode modern; null = tidak ada padanan (label hilang di peta modern). Bawaan: sama dengan nama. */
+  namaModern?: string | null;
+  alias?: string[];
+  ketelitian?: 'tepat' | 'perkiraan';
+  negaraModern?: string;
+  berdiri?: number;
+  sumber?: string[];
+  catatan?: string;
+};
 
 export type Tokoh = {
   nama: string;
@@ -102,8 +126,11 @@ export type Storyboard = {
   /** Detik gambar mendahului narasi (gerak kamera & pergantian adegan). Bawaan 1. */
   kameraMendahului?: number;
   kubu?: Record<string, { warna: string; label: string }>;
-  peta: { id: string; sumber: string; bbox: [number, number, number, number]; zoom?: number }[];
-  tempat: Record<string, Tempat>;
+  /**
+   * Tempat tambahan/penimpa. Tempat dari gazetteer (data/tempat.json) tidak perlu ditulis di sini.
+   * Wilayah peta dihitung otomatis dari semua tempat & bingkai yang dipakai adegan.
+   */
+  tempat?: Record<string, Partial<Tempat> & { latlon?: [number, number] }>;
   tokoh?: Record<string, Tokoh>;
   /** Logo transparan kanan bawah (path di folder proyek). */
   logo?: string;
@@ -112,11 +139,46 @@ export type Storyboard = {
 
 export type Cue = { no: number; mulai: number; selesai: number; teks: string };
 
+/** Data vektor satu wilayah peta, sudah diproyeksikan ke piksel peta dasar. */
+export type VektorPeta = {
+  /** Sungai: n = nama Natural Earth, r = scalerank, g = garis [x0,y0,x1,y1,...] */
+  sungai: { n: string; r: number; g: number[][] }[];
+  /** Nama sungai per mode (dari data/sungai.json), dikunci nama Natural Earth. */
+  namaSungai: Record<string, { kuno: string; modern: string }>;
+  /** Garis batas negara modern (sudut pandang Indonesia, Natural Earth). */
+  batas: number[][];
+  negara: { nama: string; x: number; y: number; rank: number }[];
+  kota: { nama: string; x: number; y: number; rank: number; ibukota: boolean }[];
+  /** Lapisan wilayah kekuasaan per tahun. */
+  wilayah: Record<
+    string,
+    {
+      judul: string;
+      label: string;
+      kredit: string;
+      daftar: { id: string; nama: string; warna: string; cincin: number[]; label: [number, number][] }[];
+    }
+  >;
+};
+
+/** Satu wilayah peta (beberapa adegan berurutan berbagi peta dasar yang sama). */
+export type WilayahPeta = {
+  id: string;
+  adegan: string[];
+  dasar: MetaPeta;
+  /** Peta detail (zoom lebih tinggi) untuk bagian yang didekati kamera. */
+  detail: MetaPeta[];
+  /** Masker darat (PNG, putih = darat) seukuran peta dasar; untuk memotong arsiran wilayah di laut. */
+  darat: string;
+  vektor: VektorPeta;
+};
+
 /** Props yang dikirim ke komposisi Remotion (dibuat oleh alat/props.ts). */
 export type PropsVideo = {
-  storyboard: Storyboard;
+  /** Storyboard dengan `tempat` sudah digabung dengan gazetteer. */
+  storyboard: Storyboard & { tempat: Record<string, Tempat> };
   subtitle: Cue[];
-  peta: Record<string, MetaPeta>;
+  peta: WilayahPeta[];
   /** Durasi total (detik). */
   durasi: number;
 };

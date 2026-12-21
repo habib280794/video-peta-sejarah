@@ -5,9 +5,9 @@ import type { PropsVideo } from './tipe';
 
 // Props sebenarnya dikirim lewat alat (props.json). Bawaan ini hanya agar Studio bisa dibuka.
 const bawaan: PropsVideo = {
-  storyboard: { versi: 1, judul: '', fps: 30, ukuran: [1920, 1080], peta: [], tempat: {}, adegan: [] },
+  storyboard: { versi: 1, judul: '', fps: 30, ukuran: [1920, 1080], tempat: {}, adegan: [] },
   subtitle: [],
-  peta: {},
+  peta: [],
   durasi: 1,
 };
 
