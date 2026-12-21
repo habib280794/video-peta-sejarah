@@ -7,9 +7,34 @@ Dokumen ini mencatat keputusan yang sudah disetujui. Kode mengikuti dokumen ini;
 Input: audio narasi (mp3/wav) + subtitle `.srt` bertimestamp.
 Output: video MP4 jadi (1920×1080, 30 fps), tanpa edit manual.
 
-Mesin: **Remotion** (React). Semua alat bantu ditulis dengan **Node/TypeScript** (tanpa Python). Olah gambar peta: `sharp` (+ `geotiff` bila perlu).
+Mesin: **Remotion** (React). Semua alat bantu ditulis dengan **Node/TypeScript** (tanpa Python). Olah gambar peta: `sharp`.
+
+Font (OFL, ada di `engine/src/font/` beserta lisensinya): Gochi Hand (nama tempat gaya kapur), Noto Sans (subtitle, kredit), Amiri (Arab, ﷺ, kaligrafi).
+
+## Perintah
+
+```
+npm install                              sekali saja
+npm run peta  -- <folder-proyek>         buat gambar peta dari storyboard.json
+npm run props -- <folder-proyek>         gabungkan storyboard + SRT + peta -> props.json
+npm run cek   -- <folder-proyek> [detik] gambar uji + lembar kontak di out/cek/
+npm run studio                           buka Remotion Studio (pratinjau)
+```
+
+## Keputusan visual (disetujui)
+
+- **Laut biru redup** (bukan sepia), makin dalam makin gelap; darat sepia dengan relief.
+- **Subtitle nyala** sebagai bawaan (`"subtitle": false` untuk mematikan per video): satu baris di pita bawah, tidak dibungkus; kalimat terlalu panjang dipecah jadi dua cue. Kamera memusatkan subjek di area **di atas** pita; label peta memudar sebelum masuk pita.
+- **Papan tokoh di atas tiang** tipis yang menunjuk titik lokasi.
+- **Label jarak** pada rute (dihitung dari koordinat, lingkaran besar).
+- **Pilar cahaya** sebagai efek (momen pertolongan).
+- **Kredit peta** kecil di kanan atas selama peta tampil.
+- **Kamera `bingkai`**: kunci kamera boleh berisi daftar tempat yang harus terlihat; pusat & zoom dihitung otomatis. Disarankan untuk storyboard yang disusun Claude (tidak perlu menebak angka zoom).
+- Peta regional sebaiknya melebar (rasio ≥ 1.5); alat peta memberi peringatan kalau tidak.
 
 ## Struktur repo
+
+Satu `package.json` di akar repo (cukup sekali `npm install` untuk engine dan alat).
 
 ```
 skill/        SKILL.md (sutradara) + references/ (gaya, storyboard, kamera, audio, lisensi)
@@ -20,7 +45,8 @@ engine/       template proyek Remotion
   src/kamera.ts  log-zoom + drift
   src/proyeksi.ts lintang-bujur → piksel
   src/tema.ts    warna & font
-alat/         srt.ts, peta.ts, validasi.ts, audio.ts, cek.ts, buat.ts
+alat/         peta.ts, props.ts, cek.ts (sudah); validasi.ts, audio.ts, buat.ts (menyusul)
+              (pembaca SRT ada di engine/src/srt.ts karena dipakai bersama)
 contoh/badar/ storyboard + SRT pendek untuk uji
 proyek/       (tidak di-commit) satu folder per video
 ```

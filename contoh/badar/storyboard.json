@@ -1,0 +1,46 @@
+{
+  "versi": 1,
+  "judul": "Uji Peta Badar",
+  "fps": 30,
+  "ukuran": [1920, 1080],
+  "subtitle": true,
+  "audio": { "narasi": "input/narasi.mp3", "musikDb": -18, "ducking": true },
+  "srt": "input/subtitle.srt",
+
+  "kubu": {
+    "muslim": { "warna": "#3f7a3a", "label": "Kaum Muslimin" },
+    "quraisy": { "warna": "#9b2d24", "label": "Quraisy" }
+  },
+  "peta": [
+    { "id": "hijaz", "sumber": "natural-earth-2", "bbox": [35.0, 20.6, 44.0, 25.8] }
+  ],
+  "tempat": {
+    "madinah": { "nama": "Madinah", "latlon": [24.4672, 39.6111] },
+    "badar": { "nama": "Badar", "latlon": [23.7333, 38.7667] },
+    "makkah": { "nama": "Makkah", "latlon": [21.4225, 39.8262] }
+  },
+
+  "adegan": [
+    {
+      "id": "a01",
+      "srt": [1, 2],
+      "peta": "hijaz",
+      "kamera": [
+        { "t": "awal", "bingkai": ["madinah", "badar", "makkah"] },
+        { "t": "akhir", "pusat": "madinah", "zoom": 2.2 }
+      ],
+      "label": [{ "tempat": "madinah" }, { "tempat": "makkah" }, { "tempat": "badar", "ukuran": "kecil" }]
+    },
+    {
+      "id": "a02",
+      "srt": [3, 4],
+      "peta": "hijaz",
+      "kamera": [
+        { "t": "awal", "pusat": "madinah", "zoom": 2.2 },
+        { "t": "srt:3+3.0", "pusat": "badar", "zoom": 2.6 },
+        { "t": "akhir", "bingkai": ["badar", "makkah"] }
+      ],
+      "label": [{ "tempat": "madinah" }, { "tempat": "badar" }, { "tempat": "makkah", "mulai": "srt:4" }]
+    }
+  ]
+}

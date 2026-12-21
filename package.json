@@ -1,0 +1,31 @@
+{
+  "name": "video-peta-sejarah",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mesin video peta sejarah: narasi + SRT -> MP4 (Remotion)",
+  "scripts": {
+    "peta": "tsx alat/peta.ts",
+    "props": "tsx alat/props.ts",
+    "cek": "tsx alat/cek.ts",
+    "studio": "remotion studio engine/src/index.ts",
+    "still": "remotion still engine/src/index.ts",
+    "cek-tipe": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

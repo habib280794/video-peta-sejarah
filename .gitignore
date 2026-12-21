@@ -6,3 +6,6 @@ out/
 .DS_Store
 Thumbs.db
 .env
+contoh/*/peta/
+contoh/*/out/
+contoh/*/props.json
