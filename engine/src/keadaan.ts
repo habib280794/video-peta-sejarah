@@ -307,6 +307,13 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
       kuat: 1,
     });
   }
+  // kredit peta (kanan atas) juga penghalang tetap: perkiraan lebar Noto Sans 20 px ±10,2 px/huruf, maks 900 px
+  {
+    const huruf = 6 + kredit.reduce((n, s) => n + s.length + 3, 0);
+    const lebar = Math.min(900, huruf * 10.2);
+    const baris = Math.ceil((huruf * 10.2) / 900);
+    benda.push({ id: 'kredit', jenis: 'pita', kotak: [layar.lebar - 22 - lebar, layar.lebar - 22, 18, 18 + baris * 25], gerak: 0, kuat: 1 });
+  }
   const posisiPasukan: { id: string; kubu: string; tampil: boolean; xy: [number, number] }[] = [];
   pasukanSiap.forEach((p) => {
     const xy = llKeLayar(posisiPada(p.awal, p.segmen, t));
@@ -320,7 +327,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
       kotak: geserKotak(k, xy[0], xy[1]),
       gerak: GERAK.pasukan,
       kuat: Math.min(1, (t - p.tMulai) / 0.7) * buyar,
-      maks: 150,
+      maks: 190,
       dalam: dalamLayar(xy[0], xy[1]),
     });
   });

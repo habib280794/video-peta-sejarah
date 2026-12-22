@@ -129,17 +129,32 @@ export const Cahaya: React.FC<{ e: Extract<EfekSiap, { jenis: 'cahaya' }>; t: nu
     butir.push(<circle key={i} cx={xx} cy={yy} r={1.5 + acak(e.benih, i + 400) * 2.5} fill={`rgba(255,250,225,${(0.85 * kedip).toFixed(3)})`} />);
   }
   const id = `pilar-${e.benih}`;
+  // Di peta sepia yang terang, cahaya putih saja nyaris tak terlihat ("kabut"). Maka: (1) sekeliling
+  // diredupkan dulu supaya ada kontras, (2) sorot digambar biasa (bukan hanya `screen`) dengan inti terang.
+  const redup = (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        pointerEvents: 'none',
+        opacity: k,
+        background: `radial-gradient(ellipse 340px 75% at ${x}px ${y * 0.75}px, rgba(25,18,8,0) 0%, rgba(25,18,8,0) 35%, rgba(25,18,8,0.42) 100%)`,
+      }}
+    />
+  );
   return (
+    <>
+    {redup}
     <svg
       width={layar.lebar}
       height={layar.tinggi}
-      style={{ position: 'absolute', inset: 0, pointerEvents: 'none', mixBlendMode: 'screen', opacity: k }}
+      style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: k }}
     >
       <defs>
         <linearGradient id={`${id}-g`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fffbe8" stopOpacity="0.15" />
-          <stop offset="0.75" stopColor="#fff6d6" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="0" stopColor="#fffbe8" stopOpacity="0.35" />
+          <stop offset="0.7" stopColor="#fff6d6" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0.95" />
         </linearGradient>
         <radialGradient id={`${id}-r`}>
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
@@ -160,9 +175,17 @@ export const Cahaya: React.FC<{ e: Extract<EfekSiap, { jenis: 'cahaya' }>; t: nu
         fill={`url(#${id}-g)`}
         filter={`url(#${id}-b)`}
       />
+      {/* inti sorot: garis terang tajam di tengah */}
+      <polygon
+        points={`${x - 4},0 ${x + 4},0 ${x + 14},${y} ${x - 14},${y}`}
+        fill="#fffdf2"
+        opacity={0.85}
+        style={{ filter: 'blur(3px)' }}
+      />
       <ellipse cx={x} cy={y} rx={240 * denyut} ry={80 * denyut} fill={`url(#${id}-r)`} />
       {butir}
     </svg>
+    </>
   );
 };
 

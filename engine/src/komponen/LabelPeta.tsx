@@ -22,7 +22,11 @@ function jalurLabel(
   keLayar: (x: number, y: number) => [number, number],
   aman: ReturnType<typeof useAreaAman>,
   panjangTeks: number,
+  hindari: [number, number, number, number][] = [],
 ): string | null {
+  // bagian garis yang melewati nama kota (diperlebar setinggi huruf) tidak boleh ditulisi
+  const tertutup = (p: [number, number]) =>
+    hindari.some((h) => p[0] > h[0] - 30 && p[0] < h[1] + 30 && p[1] > h[2] - 34 && p[1] < h[3] + 34);
   let terbaik: [number, number][] = [];
   let panjangTerbaik = 0;
   for (const g of garis) {
@@ -35,7 +39,8 @@ function jalurLabel(
     };
     for (let i = 0; i < g.length; i += 2) {
       const p = keLayar(g[i], g[i + 1]);
-      const masuk = p[0] > aman.x0 + 20 && p[0] < aman.x1 - 20 && p[1] > aman.y0 + 20 && p[1] < aman.y1 - 20;
+      const masuk =
+        p[0] > aman.x0 + 20 && p[0] < aman.x1 - 20 && p[1] > aman.y0 + 20 && p[1] < aman.y1 - 20 && !tertutup(p);
       if (!masuk) {
         tutup();
         continue;
@@ -81,7 +86,11 @@ function jalurLabel(
   return 'M' + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L');
 }
 
-export const LabelSungai: React.FC<{ vektor: VektorPeta; modern: number }> = ({ vektor, modern }) => {
+export const LabelSungai: React.FC<{ vektor: VektorPeta; modern: number; hindari?: [number, number, number, number][] }> = ({
+  vektor,
+  modern,
+  hindari = [],
+}) => {
   const { petaKeLayar } = usePanggung();
   const aman = useAreaAman();
   const perNama = new Map<string, number[][]>();
@@ -94,7 +103,7 @@ export const LabelSungai: React.FC<{ vektor: VektorPeta; modern: number }> = ({ 
     const nama = vektor.namaSungai[n];
     const terpanjang = Math.max(nama.kuno.length, nama.modern.length);
     // Cinzel 700 kapital + spasi 0.2em: ±1.05 em per huruf
-    const d = jalurLabel(garis, petaKeLayar, aman, terpanjang * FS_SUNGAI * 1.05);
+    const d = jalurLabel(garis, petaKeLayar, aman, terpanjang * FS_SUNGAI * 1.05, hindari);
     if (!d) continue;
     const id = `jalur-sungai-${n.replace(/\W/g, '')}`;
     const teks = (t: string, op: number) =>

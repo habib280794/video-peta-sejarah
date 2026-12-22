@@ -9,8 +9,11 @@ export type Kotak = [number, number, number, number]; // x0, x1, y0, y1
 
 export type JenisBenda = 'label' | 'pita' | 'pasukan' | 'papan' | 'jarak';
 
-/** Pasangan yang TIDAK saling menghindar: nama tempat digambar di atas pasukan, jadi tetap terbaca. */
-const ABAIKAN = new Set(['label|pasukan', 'pasukan|label']);
+/**
+ * Pasangan yang TIDAK saling menghindar. (Dulu pasukan boleh menimpa nama tempat, tapi di video nyata nama
+ * jadi tak terbaca di balik formasi yang rapat — kini pasukan bergeser sedikit dari namanya, dibatasi `maks`.)
+ */
+const ABAIKAN = new Set<string>();
 
 export type Benda = {
   id: string;
@@ -104,7 +107,11 @@ export function tataLetak(
         if (ox <= 0 || oy <= 0) continue;
         // arah dorong: dari pusat A ke pusat B, dibuat halus (tanh) supaya tidak berbalik mendadak
         const cx = (bx0 + bx1 - ax0 - ax1) / 2, cy = (by0 + by1 - ay0 - ay1) / 2;
-        const sx = Math.tanh(cx / 12) || 1, sy = Math.tanh(cy / 12);
+        // Pusat (hampir) berimpit -> tanh ~ 0 dan tidak ada dorongan sama sekali; beri arah bawaan yang
+        // tetap (urutan id) yang memudar mulus begitu pusatnya terpisah.
+        const bawaan = A.id < B.id ? 1 : -1;
+        const tx = Math.tanh(cx / 12), ty = Math.tanh(cy / 12);
+        const sx = tx + (1 - Math.abs(tx)) * bawaan, sy = ty + (1 - Math.abs(ty)) * bawaan;
         // dorong terutama di sumbu yang tumpangnya lebih tipis (jalan keluar terpendek), dicampur mulus
         const wx = oy / (ox + oy), wy = ox / (ox + oy);
         const k = Math.min(A.kuat, B.kuat) * RELAKSASI * tempel;

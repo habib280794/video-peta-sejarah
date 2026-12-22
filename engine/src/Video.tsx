@@ -69,7 +69,7 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
       >
         <LabelWilayah vektor={wilayah.vektor} tahun={k.tahunWilayah} opasitas={k.opWilayah} hindari={k.kotakTerpakai} />
         <LabelNegara vektor={wilayah.vektor} opasitas={k.opModern} />
-        {adegan.sungai !== false && <LabelSungai vektor={wilayah.vektor} modern={k.opModern} />}
+        {adegan.sungai !== false && <LabelSungai vektor={wilayah.vektor} modern={k.opModern} hindari={k.kotakTerpakai} />}
         {k.kotaModern.map((kota) => (
           <LabelTempat
             key={`kota-${kota.nama}`}

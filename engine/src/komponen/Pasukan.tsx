@@ -75,6 +75,15 @@ export const Pasukan: React.FC<{ p: PasukanSiap; t: number; geser?: [number, num
 
   const simbol: React.ReactNode[] = [];
 
+  // Arah gerak di layar (satuan): dari posisi 0,3 s lalu ke sekarang. Dipakai supaya yang tertinggal
+  // adalah barisan BELAKANG menurut arah jalan (dulu selalu baris bawah -> formasi memampat saat
+  // berjalan ke bawah layar).
+  const [hx0, hy0] = latlonKeLayar(posisiPada(p.awal, p.segmen, t - 0.3));
+  const [hx1, hy1] = latlonKeLayar(posisiPada(p.awal, p.segmen, t));
+  const hp = Math.hypot(hx1 - hx0, hy1 - hy0);
+  const [ux, uy] = hp > 0.5 ? [(hx1 - hx0) / hp, (hy1 - hy0) / hp] : [0, -1];
+  const rentang = Math.max(1, (Math.max(kolom, baris) * JARAK * s) / 2);
+
   for (let i = 0; i < n; i++) {
     const r = Math.floor(i / kolom), c = i % kolom;
     const diBarisIni = r === baris - 1 ? n - r * kolom : kolom;
@@ -83,8 +92,9 @@ export const Pasukan: React.FC<{ p: PasukanSiap; t: number; geser?: [number, num
     let oy = ((r - (baris - 1) / 2) * JARAK * 0.88 + (acak(seed, i + 999) - 0.5) * 5) * s;
     [ox, oy] = [ox * cos - oy * sin, ox * sin + oy * cos];
 
-    // barisan belakang tertinggal sedikit saat bergerak
-    const tunda = r * 0.07 + acak(seed, i + 77) * 0.05;
+    // barisan belakang (menurut arah gerak) tertinggal sedikit: depan 0 s, paling belakang ±0,3 s
+    const belakang = Math.min(1, Math.max(0, (1 - (ox * ux + oy * uy) / rentang) / 2));
+    const tunda = belakang * 0.3 + acak(seed, i + 77) * 0.05;
     const [x0, y0] = latlonKeLayar(posisiPada(p.awal, p.segmen, t - tunda));
     let x = x0 + ox, y = y0 + oy;
     if (bergerak) y += Math.sin(t * 13 + i * 1.7) * 1.6;
