@@ -70,6 +70,30 @@ Konsisten sepanjang video; pihak utama (biasanya kaum Muslimin) hijau `#3f7a3a`;
 - Wilayah kekuasaan (`wilayah`) untuk adegan yang membicarakan kekuasaan/perbatasan; jangan dipasang
   terus-menerus bila tidak dibicarakan (membuat peta ramai).
 
+## Daftar periksa storyboard (pelajaran dari video Badar pertama)
+
+- **Tokoh ikut pasukannya.** Tokoh yang memimpin pasukan/kafilah diberi `di` dan `gerak` yang **sama
+  persis** dengan pasukannya; kalau tidak, papannya menunjuk ke tempat lain sementara pasukannya masih
+  di jalan.
+- **Benda hilang saat adegan berganti, dan adegan mulai ±1 detik sebelum subtitle pertamanya.** Tokoh
+  yang "tewas"/"lolos" pada subtitle N harus tetap ditulis di adegan yang memuat subtitle N; baru
+  dihilangkan mulai adegan sesudahnya. Jangan membuat adegan baru tepat pada subtitle N.
+- **Dua pihak, dua-duanya tampil.** Bila narasi menyebut kedua pihak (duel tiga lawan tiga, utusan dua
+  kubu), tampilkan keduanya — berhadapan dalam dua baris: pihak A sedikit di utara, pihak B sedikit di
+  selatan, pasangan sejajar (lintang sama per baris, bujur berbeda ±0,025°). Bingkai kamera pada titik
+  duel saja; papan jenderal boleh keluar layar sebentar.
+- **Label pasukan harus tidak bisa disalahbaca.** Jumlah total tetap disebut: "Kaum Muslimin · 313 ·
+  14 syuhada", bukan "Kaum Muslimin · 14 syuhada". Tawanan = pasukan terpisah ("Tawanan Quraisy · 70").
+- **Pasukan dan tempat tidak di titik yang sama.** Letakkan perkemahan sedikit menyamping dari titik
+  kota/lembah (beberapa km) supaya nama tempat tetap terbaca; mesin juga menggeser pasukan dari nama
+  tempat, tapi paling jauh 190 px.
+- **Rute panjang ikut jalan nyata** (`via` 3–5 titik), dan pastikan titik pesisir berada di darat
+  (sedikit ke pedalaman dari garis pantai).
+- **SRT dari transkripsi otomatis harus dibersihkan dulu**: buang pesan layanan (mis. "Disalin oleh
+  …"), betulkan ejaan nama (Quraisy, Abu Sufyan, Syam, Hubab bin Mundzir, syuhada, Yaumul Furqan),
+  tulis "ﷺ" setelah Rasulullah. Waktu jangan diubah.
+- **Pakai variasi sudut** (lihat Kamera): video 1 menit tanpa satu pun adegan miring/berputar terasa datar.
+
 ## Efek: kapan dipakai
 
 - **malam**: hanya bila narasi menyebut malam (perjalanan malam, malam sebelum perang). Beri `di` pada

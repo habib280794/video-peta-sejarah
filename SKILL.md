@@ -32,7 +32,9 @@ Bicara dengan pengguna dalam Bahasa Indonesia yang sederhana; jelaskan singkat t
    Buat folder proyek `AKAR/proyek/<nama-pendek>/` lalu salin bahan ke `input/`
    (`input/narasi.mp3`, `input/subtitle.srt`, `input/musik.mp3`, `input/logo.png`).
 
-3. **Baca seluruh SRT** dan pahami alur ceritanya: peristiwa, tempat, tokoh, pihak (kubu), jumlah pasukan,
+3. **Bersihkan SRT** bila hasil transkripsi otomatis (pesan layanan, ejaan nama salah) — simpan sebagai
+   `input/subtitle.srt` dengan waktu yang sama persis; teks ini yang tampil sebagai subtitle.
+   Lalu **baca seluruh SRT** dan pahami alur ceritanya: peristiwa, tempat, tokoh, pihak (kubu), jumlah pasukan,
    tanggal. Kelompokkan subtitle menjadi **adegan** (biasanya 1–4 subtitle, 5–20 detik; satu gagasan
    visual per adegan). Adegan harus berurutan dan tidak tumpang-tindih.
 
@@ -42,7 +44,8 @@ Bicara dengan pengguna dalam Bahasa Indonesia yang sederhana; jelaskan singkat t
    Jangan menebak koordinat. Angka sejarah (jumlah pasukan, tanggal) ambil dari narasi; kalau narasi tidak
    menyebut, jangan mengarang — hilangkan labelnya (`"label": false`) atau tanyakan.
 
-5. **Tulis `proyek/<nama>/storyboard.json`** mengikuti `referensi/storyboard.md` dan `referensi/gaya.md`.
+5. **Tulis `proyek/<nama>/storyboard.json`** mengikuti `referensi/storyboard.md` dan `referensi/gaya.md`,
+   lalu cocokkan dengan **Daftar periksa storyboard** di `referensi/gaya.md` sebelum lanjut.
 
 6. **Periksa:** `npm run validasi -- proyek/<nama> --akhir`. Perbaiki semua masalah sampai lolos.
    Perhatikan juga peringatan (mis. anakronisme: kota yang belum berdiri pada tahun adegan).
