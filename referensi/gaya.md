@@ -26,6 +26,19 @@ adalah **memilih apa yang tampil, kapan, dan dari jarak berapa**.
 - Jangan biarkan layar statis lebih dari ±8 detik tanpa perubahan bingkai, label baru, atau gerak benda.
 - Selingi jauh–dekat: setelah zoom dekat yang lama, beri adegan lebar supaya penonton tetap tahu arah.
 
+## Video vertikal (Shorts/Reels)
+
+- Layar sempit: bingkai tempat yang tersusun utara–selatan lebih enak daripada timur–barat; maksimal
+  ±3–4 label sekaligus dan satu pasukan per sisi.
+- Subtitle pendek (≤ ±70 huruf) tampil utuh; lebih panjang dipecah otomatis. Periksa dengan `npm run cek`.
+
+## Pembuka globe
+
+- Pakai bila cerita terjadi di tempat yang jauh atau belum akrab bagi penonton, atau bila narasi dibuka
+  dengan kalimat umum ("Di jazirah Arab, abad ketujuh …"). Lama 4–6 detik cukup.
+- Jangan dipakai bila narasi langsung menyebut peristiwa di detik pertama, karena petanya masih tertutup.
+- Hanya sekali, di awal video.
+
 ## Kamera
 
 - Bingkai berisi semua yang sedang dibicarakan — tidak lebih. Terlalu jauh = label kecil dan pasukan

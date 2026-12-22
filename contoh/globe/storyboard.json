@@ -1,0 +1,27 @@
+{
+  "versi": 1,
+  "judul": "Uji Pembuka Globe",
+  "fps": 30,
+  "ukuran": [1920, 1080],
+  "subtitle": true,
+  "srt": "input/subtitle.srt",
+  "pembukaGlobe": { "lama": 5, "dari": [5, 118] },
+  "adegan": [
+    {
+      "id": "a01",
+      "srt": [1, 2],
+      "kamera": [{ "t": "awal", "bingkai": ["madinah", "badar", "makkah"] }],
+      "label": [{ "tempat": "madinah" }, { "tempat": "makkah" }]
+    },
+    {
+      "id": "a02",
+      "srt": [3, 3],
+      "kamera": [
+        { "t": "awal", "bingkai": ["madinah", "badar", "makkah"] },
+        { "t": "srt:3", "bingkai": ["madinah", "makkah"], "zoom": 1.15, "lama": 2.5 }
+      ],
+      "label": [{ "tempat": "madinah" }, { "tempat": "makkah" }],
+      "rute": [{ "dari": "makkah", "ke": "madinah", "mulai": "srt:3" }]
+    }
+  ]
+}

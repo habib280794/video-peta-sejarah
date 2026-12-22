@@ -10,6 +10,7 @@ import { buatKeLatlon, kunciAdegan } from './kameraAdegan';
 import { latlonKePiksel, meterPerPiksel, yKeLintang } from './proyeksi';
 import { keDetik, type RentangAdegan } from './waktu';
 import { posisiPada, type Segmen } from './gerak';
+import { lamaPembuka, PUDAR_GLOBE } from './pembuka';
 import { WARNA_KUBU_BAWAAN } from './tema';
 import { kotakLabel } from './komponen/LabelTempat';
 import { labelJarak, type RuteSiap } from './komponen/Rute';
@@ -38,6 +39,9 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
   const wilayah = peta.find((w) => w.adegan.includes(adegan.id));
   if (!wilayah) throw new Error(`Adegan "${adegan.id}" belum punya peta. Jalankan: npm run peta -- <folder-proyek>`);
   const meta = wilayah.dasar;
+  // Selama pembuka globe, benda di adegan pertama yang waktunya tidak ditentukan menunggu petanya terlihat.
+  const tunda = iAktif === 0 ? Math.max(0, lamaPembuka(sb) - PUDAR_GLOBE) : 0;
+  const rAwal = r.mulai + tunda;
 
   // ---------- penerjemah storyboard ----------
   const keLatlon = buatKeLatlon(sb.tempat);
@@ -81,7 +85,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
   // Wilayah kekuasaan: hanya di peta kuno; saat transisi, wilayah adegan sebelumnya ikut memudar.
   const tahunWilayah = adegan.wilayah ?? (transisi ? sebelum?.wilayah : undefined) ?? null;
   const wilayahBaru = tahunWilayah !== null && sebelum?.wilayah !== tahunWilayah;
-  const opWilayah = tahunWilayah === null ? 0 : (1 - halus(0, 0.4, m)) * (wilayahBaru ? halus(r.mulai, r.mulai + 1.2, t) : 1);
+  const opWilayah = tahunWilayah === null ? 0 : (1 - halus(0, 0.4, m)) * (wilayahBaru ? halus(rAwal, rAwal + 1.2, t) : 1);
   const dataWilayah = tahunWilayah !== null ? wilayah.vektor.wilayah[tahunWilayah] : undefined;
   if (tahunWilayah !== null && !dataWilayah)
     throw new Error(`Data wilayah tahun ${tahunWilayah} tidak ada di peta. Jalankan ulang: npm run peta`);
@@ -96,7 +100,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
   const infoLabel = (adegan.label ?? []).map((l, j) => {
     const tp = sb.tempat[l.tempat];
     if (!tp) throw new Error(`Label: tempat "${l.tempat}" tidak ada di gazetteer maupun storyboard`);
-    const mulai = l.mulai !== undefined ? keDetik(l.mulai, subtitle, r) : r.mulai + 0.3 + j * 0.25;
+    const mulai = l.mulai !== undefined ? keDetik(l.mulai, subtitle, r) : rAwal + 0.3 + j * 0.25;
     const sejak = l.mulai === undefined && ada.label.has(l.tempat) ? null : t - mulai;
     // nama modern: bawaan sama dengan nama kuno; null = tidak ada padanan modern
     const namaModern = tp.namaModern === undefined ? tp.nama : tp.namaModern;
@@ -151,7 +155,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
   // ---------- pita tanggal ----------
   const pita = adegan.pitaTanggal;
   const pitaSebelum = iAktif > 0 ? sb.adegan[iAktif - 1].pitaTanggal : undefined;
-  const pitaSejak = pita ? (pita === pitaSebelum ? null : t - (r.mulai + 0.2)) : null;
+  const pitaSejak = pita ? (pita === pitaSebelum ? null : t - (rAwal + 0.2)) : null;
 
   // ---------- rute, pasukan, tokoh ----------
   const ruteSiap: RuteSiap[] = (adegan.rute ?? []).map((x) => {
@@ -160,7 +164,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
       kunci: kunciRute,
       titik: [keLatlon(x.dari), ...(x.via ?? []).map(keLatlon), keLatlon(x.ke)],
       warna: warnaKubu(x.kubu),
-      tMulai: waktuMuncul(x.mulai, ada.rute.has(kunciRute), r.mulai + 0.5),
+      tMulai: waktuMuncul(x.mulai, ada.rute.has(kunciRute), rAwal + 0.5),
       lama: x.lama ?? 2.5,
       lengkung: x.lengkung ?? 0.18,
       jarak: x.jarak !== false,
@@ -176,7 +180,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
       kubu: x.kubu,
       awal: keLatlon(x.di),
       segmen: keSegmen(x.gerak),
-      tMulai: waktuMuncul(x.mulai, ada.pasukan.has(kunciP), r.mulai + 0.4),
+      tMulai: waktuMuncul(x.mulai, ada.pasukan.has(kunciP), rAwal + 0.4),
       tBuyar: x.buyar !== undefined ? keDetik(x.buyar, subtitle, r) : null,
       warna: warnaKubu(x.kubu)!,
       simbol: x.simbol ?? 'perisai',
@@ -202,7 +206,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
       tokoh: tk,
       awal: keLatlon(x.di),
       segmen: keSegmen(x.gerak),
-      tMulai: waktuMuncul(x.mulai, ada.tokoh.has(x.id), r.mulai + 0.3),
+      tMulai: waktuMuncul(x.mulai, ada.tokoh.has(x.id), rAwal + 0.3),
       glow: !!x.glow,
       warnaKubu: warnaKubu(tk.kubu),
       geser: x.geser ?? [(idx - (grup.length - 1) / 2) * 170, 0],
@@ -221,7 +225,7 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
     !!a?.efek?.some((e) => e.jenis === jenis && e[sisi] === undefined);
   const benih = [...adegan.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
   const efekSiap: EfekSiap[] = (adegan.efek ?? []).map((e, j) => {
-    const t0 = e.mulai !== undefined ? keDetik(e.mulai, subtitle, r) : r.mulai;
+    const t0 = e.mulai !== undefined ? keDetik(e.mulai, subtitle, r) : rAwal;
     const bacaan = e.jenis === 'gelembung' ? Math.max(2.5, 1 + e.teks.length * 0.06) : 0;
     const t1 = e.selesai !== undefined ? keDetik(e.selesai, subtitle, r) : bacaan ? t0 + bacaan : r.selesai;
     const dasar = {
@@ -310,8 +314,9 @@ export function hitungKeadaan(masukan: Masukan, t: number) {
   // kredit peta (kanan atas) juga penghalang tetap: perkiraan lebar Noto Sans 20 px ±10,2 px/huruf, maks 900 px
   {
     const huruf = 6 + kredit.reduce((n, s) => n + s.length + 3, 0);
-    const lebar = Math.min(900, huruf * 10.2);
-    const baris = Math.ceil((huruf * 10.2) / 900);
+    const maks = Math.min(900, layar.lebar - 420); // sama dengan KreditPeta
+    const lebar = Math.min(maks, huruf * 10.2);
+    const baris = Math.ceil((huruf * 10.2) / maks);
     benda.push({ id: 'kredit', jenis: 'pita', kotak: [layar.lebar - 22 - lebar, layar.lebar - 22, 18, 18 + baris * 25], gerak: 0, kuat: 1 });
   }
   const posisiPasukan: { id: string; kubu: string; tampil: boolean; xy: [number, number] }[] = [];

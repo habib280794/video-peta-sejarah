@@ -144,7 +144,7 @@ export function hitungKamera(
 }
 
 /** Layar -> bidang peta (balikan keLayar tanpa guncang), relatif pusat kamera, dalam piksel peta. */
-function balik(kam: Kamera, layar: Layar, X: number, Y: number): [number, number] {
+export function balik(kam: Kamera, layar: Layar, X: number, Y: number): [number, number] {
   const pp = pusatPandang(layar);
   const F = fokus(layar), th = kam.miring ?? 0, ph = kam.putar ?? 0;
   const x = X - pp.x, y = Y - pp.y;

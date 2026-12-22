@@ -1,17 +1,20 @@
 // Kredit sumber peta, kecil di pojok kanan atas, selama peta itu tampil.
 import React from 'react';
+import { useVideoConfig } from 'remotion';
 import { FONT } from '../tema';
 
 /** Ukuran huruf kredit pada 1080p. Aturan: tidak boleh di bawah 18 px agar tetap terbaca. */
 export const UKURAN_KREDIT = 20;
 
-export const KreditPeta: React.FC<{ kredit: string[] }> = ({ kredit }) => (
+export const KreditPeta: React.FC<{ kredit: string[] }> = ({ kredit }) => {
+  const { width } = useVideoConfig();
+  return (
   <div
     style={{
       position: 'absolute',
       top: 18,
       right: 22,
-      maxWidth: 900,
+      maxWidth: Math.min(900, width - 420), // layar sempit: jangan menabrak pita tanggal
       textAlign: 'right',
       fontFamily: FONT.teks,
       fontSize: Math.max(18, UKURAN_KREDIT),
@@ -23,4 +26,5 @@ export const KreditPeta: React.FC<{ kredit: string[] }> = ({ kredit }) => (
   >
     Peta: {kredit.join(' · ')}
   </div>
-);
+  );
+};

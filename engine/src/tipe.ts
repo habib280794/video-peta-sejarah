@@ -170,6 +170,11 @@ export type Storyboard = {
    */
   tempat?: Record<string, Partial<Tempat> & { latlon?: [number, number] }>;
   tokoh?: Record<string, Tokoh>;
+  /**
+   * Pembuka: bola dunia berputar lalu menukik ke peta adegan pertama. Tampil `lama` detik (bawaan 5)
+   * di awal video, bersamaan dengan narasi. `dari` = [lintang, bujur] yang terlihat lebih dulu.
+   */
+  pembukaGlobe?: { lama?: number; dari?: [number, number] };
   /** Logo transparan kanan bawah (path di folder proyek). */
   logo?: string;
   /** Audio. Path relatif ke folder proyek. */
@@ -228,6 +233,8 @@ export type PropsVideo = {
   storyboard: Storyboard & { tempat: Record<string, Tempat> };
   subtitle: Cue[];
   peta: WilayahPeta[];
+  /** Gambar untuk pembuka globe: peta dunia, lalu (bila perlu) peta sekitar yang lebih tajam. */
+  globe?: MetaPeta[];
   /** Durasi total (detik). */
   durasi: number;
 };

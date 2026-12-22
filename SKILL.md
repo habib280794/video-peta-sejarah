@@ -18,7 +18,7 @@ Bicara dengan pengguna dalam Bahasa Indonesia yang sederhana; jelaskan singkat t
 | `referensi/storyboard.md` | skema lengkap storyboard + contoh | **selalu**, sebelum menulis storyboard |
 | `referensi/gaya.md` | aturan visual, kamera, tokoh, adab | **selalu** |
 | `referensi/sumber.md` | sumber peta/data yang boleh & dilarang, lisensi, cara mencari koordinat | saat menambah tempat atau data baru |
-| `contoh/badar/`, `contoh/irak/` | storyboard contoh yang sudah benar | sebagai pola |
+| `contoh/badar/`, `contoh/irak/`, `contoh/globe/` | storyboard contoh yang sudah benar | sebagai pola |
 | `data/tempat.json` | gazetteer (tempat yang sudah ada koordinat + sumbernya) | sebelum menambah tempat |
 | `data/wilayah/` | tahun wilayah kekuasaan yang tersedia | sebelum memakai `"wilayah"` |
 
@@ -46,6 +46,7 @@ Bicara dengan pengguna dalam Bahasa Indonesia yang sederhana; jelaskan singkat t
 
 5. **Tulis `proyek/<nama>/storyboard.json`** mengikuti `referensi/storyboard.md` dan `referensi/gaya.md`,
    lalu cocokkan dengan **Daftar periksa storyboard** di `referensi/gaya.md` sebelum lanjut.
+   Bila cocok dengan kalimat pembuka narasi, pakai `"pembukaGlobe"` (globe berputar lalu menukik ke peta).
 
 6. **Periksa:** `npm run validasi -- proyek/<nama> --akhir`. Perbaiki semua masalah sampai lolos.
    Perhatikan juga peringatan (mis. anakronisme: kota yang belum berdiri pada tahun adegan).
@@ -58,7 +59,9 @@ Bicara dengan pengguna dalam Bahasa Indonesia yang sederhana; jelaskan singkat t
 
 8. **Buat video:** `npm run buat -- proyek/<nama>`. Ini menjalankan semua tahap (periksa → peta → render →
    audio → gabung) dan memeriksa hasil (durasi, −16 LUFS, puncak ≤ −1 dBTP).
-   Render memakan waktu (kira-kira 1–3× durasi video, tergantung komputer); peta pertama kali di suatu
+   Render memakan waktu, tergantung jumlah inti prosesor: di komputer 2 inti tanpa GPU terukur ±7× durasi video
+   (video 10 menit ≈ 70 menit), di komputer dengan lebih banyak inti biasanya lebih cepat. Pembuka globe
+   menambah ±½–1 menit sekali saja. Beri tahu pengguna perkiraan ini sebelum mulai; peta pertama kali di suatu
    wilayah perlu mengunduh data (beberapa menit), berikutnya memakai cache.
 
 9. **Serahkan** kepada pengguna: lokasi MP4 (`proyek/<nama>/out/<judul>.mp4`), `kredit.txt` (cantumkan di

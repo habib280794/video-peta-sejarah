@@ -7,6 +7,8 @@ import path from 'node:path';
 import { z } from 'zod';
 import { bacaSrt } from '../engine/src/srt';
 import type { Cue, Storyboard } from '../engine/src/tipe';
+import { keDetik, rentangAdegan } from '../engine/src/waktu';
+import { lamaPembuka, PUDAR_GLOBE } from '../engine/src/pembuka';
 import { ada } from './unduh';
 import { bacaGazetteer } from './tempat';
 
@@ -210,6 +212,7 @@ const SkemaStoryboard = z
           .strict(),
       )
       .optional(),
+    pembukaGlobe: z.object({ lama: z.number().min(3).max(12).optional(), dari: LatLon.optional() }).strict().optional(),
     logo: z.string().optional(),
     adegan: z.array(Adegan).min(1),
   })
@@ -336,6 +339,25 @@ export async function validasi(folder: string, akhir = false): Promise<{ masalah
       if (e.jenis === 'panel' && !e.arab && !e.teks) masalah.push(`${E}: panel perlu "arab" dan/atau "teks"`);
     });
   });
+  // ---- pembuka globe: adegan pertama harus cukup lama, dan isinya jangan muncul saat masih tertutup globe ----
+  if (sb.pembukaGlobe && subs.length && !masalah.length) {
+    const lama = lamaPembuka(sb);
+    const r = rentangAdegan(sb, subs, subs[subs.length - 1].selesai + 1)[0];
+    if (r.selesai < lama + 1)
+      masalah.push(`pembukaGlobe: adegan pertama hanya ${r.selesai.toFixed(1)} s; perlu paling sedikit ${lama + 1} s (globe ${lama} s + 1 s). Perpanjang adegan pertama atau kecilkan "lama" (min. 3)`);
+    const a = sb.adegan[0];
+    const cekTertutup = (alamat: string, w: unknown) => {
+      if (w === undefined) return;
+      const d = keDetik(w as string | number, subs, r);
+      if (d < lama - PUDAR_GLOBE) peringatan.push(`adegan[0] (${a.id}).${alamat}: mulai di detik ${d.toFixed(1)}, masih tertutup globe (sampai detik ${lama})`);
+    };
+    a.label?.forEach((x, j) => cekTertutup(`label[${j}]`, x.mulai));
+    a.rute?.forEach((x, j) => cekTertutup(`rute[${j}]`, x.mulai));
+    a.efek?.forEach((x, j) => cekTertutup(`efek[${j}]`, x.mulai));
+    for (const [n, d] of [['tokoh', a.tokoh], ['pasukan', a.pasukan]] as const)
+      d?.forEach((x, j) => (cekTertutup(`${n}[${j}]`, x.mulai), x.gerak?.forEach((g, i) => cekTertutup(`${n}[${j}].gerak[${i}]`, g.mulai))));
+    a.kamera.forEach((k, j) => j > 0 && cekTertutup(`kamera[${j}]`, k.t));
+  }
   for (const th of tahunWilayah)
     if (!(await ada(path.join(AKAR, 'data', 'wilayah', `${th}.json`))))
       masalah.push(`wilayah ${th}: data/wilayah/${th}.json belum ada (tahun tersedia: lihat folder data/wilayah)`);

@@ -16,7 +16,6 @@
 // Hasil: <proyek>/peta/peta.json (daftar wilayah) + gambar + <id>.vektor.json + manifest.jsonl.
 import sharp from 'sharp';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { UBIN, bujurKeX, lintangKeY, xKeBujur, yKeLintang, meterPerPiksel, type MetaPeta } from '../engine/src/proyeksi';
@@ -24,10 +23,11 @@ import { ambangDetail, areaPandang, hitungKamera, type Layar } from '../engine/s
 import { buatKeLatlon, kunciAdegan, lokasiAdegan } from '../engine/src/kameraAdegan';
 import { rentangAdegan } from '../engine/src/waktu';
 import { bacaSrt } from '../engine/src/srt';
-import { PITA_SUBTITLE } from '../engine/src/tema';
+import { aturanSubtitle } from '../engine/src/tema';
 import type { Storyboard } from '../engine/src/tipe';
 import { ada, paralel, unduh } from './unduh';
 import { gabungTempat } from './tempat';
+import { ekstrakZip } from './zip';
 import { buatVektor } from './vektor';
 import { hitungDurasi } from './media';
 
@@ -45,6 +45,7 @@ const KREDIT = {
 const LEBAR_DASAR_MIN = 2600; // px; peta dasar sekurang-kurangnya selebar ini
 const PIKSEL_DETAIL_MAKS = 36e6; // satu peta detail paling banyak ±36 juta piksel
 const Z_MAKS = 14;
+const Z_GLOBE = 4; // peta dunia untuk pembuka globe: 4096×4096 px
 const RENTANG_GRUP = { bujur: 50, lintang: 35 }; // adegan digabung ke satu peta dasar selama masih muat
 
 type Kotak = { z: number; asalX: number; asalY: number; lebar: number; tinggi: number };
@@ -98,7 +99,7 @@ async function siapkanNE2(): Promise<string> {
   const zip = path.join(dir, 'NE2_50M_SR_W.zip');
   console.log('Mengunduh Natural Earth II 50m (±85 MB, sekali saja)...');
   await unduh('https://naciscdn.org/naturalearth/50m/raster/NE2_50M_SR_W.zip', zip, path.join(dir, 'manifest.jsonl'));
-  execFileSync('tar', ['-xf', zip, '-C', dir]);
+  await ekstrakZip(zip, dir);
   for (const c of calon) if (await ada(c)) return c;
   throw new Error('File NE2_50M_SR_W.tif tidak ditemukan setelah ekstrak');
 }
@@ -371,7 +372,7 @@ export async function buatPeta(folder: string) {
   const durasi = await hitungDurasi(folder, sb, subtitle);
   const rentang = rentangAdegan(sb, subtitle, durasi);
   const [lebarL, tinggiL] = sb.ukuran ?? [1920, 1080];
-  const layar: Layar = { lebar: lebarL, tinggi: tinggiL, pita: sb.subtitle !== false ? PITA_SUBTITLE : 0 };
+  const layar: Layar = { lebar: lebarL, tinggi: tinggiL, pita: sb.subtitle !== false ? aturanSubtitle(lebarL, tinggiL).pita : 0 };
   const manifest = path.join(folder, 'peta', 'manifest.jsonl');
   await mkdir(path.join(folder, 'peta'), { recursive: true });
 
@@ -497,7 +498,32 @@ export async function buatPeta(folder: string) {
 
     indeks.push({ id, adegan: g.adegan.map((i) => sb.adegan[i].id), dasar, detail, darat, vektor: fileVektor });
   }
-  await writeFile(path.join(folder, 'peta', 'peta.json'), JSON.stringify({ versi: 2, wilayah: indeks }, null, 2));
+  // 6. peta dunia untuk pembuka globe (sama untuk semua proyek, jadi berikutnya dari cache)
+  let globe: MetaPeta[] | undefined;
+  if (sb.pembukaGlobe) {
+    console.log('Peta dunia untuk pembuka globe...');
+    const sisi = 2 ** Z_GLOBE * UBIN;
+    const h = await gambarKotak({ z: Z_GLOBE, asalX: 0, asalY: 0, lebar: sisi, tinggi: sisi }, 1, manifest);
+    globe = [metaDari('globe', { z: Z_GLOBE, asalX: 0, asalY: 0, lebar: sisi, tinggi: sisi }, 'peta/globe.jpg')];
+    await copyFile(h.jpg, path.join(folder, globe[0].gambar));
+    // peta antara: 4x lebih luas dari peta dasar pertama, supaya sekelilingnya tetap tajam saat menukik
+    const d: MetaPeta = indeks[0].dasar;
+    const z = d.zoom - 2;
+    if (z > Z_GLOBE) {
+      const dunia = 2 ** z * UBIN;
+      const cx = (d.asalX + d.lebar / 2) / 4, cy = (d.asalY + d.tinggi / 2) / 4;
+      const asalX = Math.max(0, Math.floor(cx - d.lebar / 2)), asalY = Math.max(0, Math.floor(cy - d.tinggi / 2));
+      const k = {
+        z, asalX, asalY,
+        lebar: Math.min(dunia, Math.floor(cx + d.lebar / 2)) - asalX,
+        tinggi: Math.min(dunia, Math.floor(cy + d.tinggi / 2)) - asalY,
+      };
+      const a = await gambarKotak(k, 1, manifest);
+      globe.push(metaDari('globe-antara', k, 'peta/globe-antara.jpg'));
+      await copyFile(a.jpg, path.join(folder, globe[1].gambar));
+    }
+  }
+  await writeFile(path.join(folder, 'peta', 'peta.json'), JSON.stringify({ versi: 2, wilayah: indeks, globe }, null, 2));
   console.log(`Selesai: ${path.relative(AKAR, path.join(folder, 'peta', 'peta.json'))}`);
 }
 

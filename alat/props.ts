@@ -19,6 +19,7 @@ export async function buatProps(folder: string): Promise<PropsVideo> {
   if (!(await ada(fileIndeks))) throw new Error(`Peta belum dibuat. Jalankan dulu: npm run peta -- ${folder}`);
   const indeks = JSON.parse(await readFile(fileIndeks, 'utf8'));
   if (indeks.versi !== 2) throw new Error(`peta/peta.json versi lama. Jalankan ulang: npm run peta -- ${folder}`);
+  if (sb.pembukaGlobe && !indeks.globe) throw new Error(`Gambar globe belum dibuat. Jalankan ulang: npm run peta -- ${folder}`);
   const peta: WilayahPeta[] = [];
   for (const w of indeks.wilayah) {
     const vektor = JSON.parse(await readFile(path.join(folder, w.vektor), 'utf8'));
@@ -38,7 +39,7 @@ export async function buatProps(folder: string): Promise<PropsVideo> {
 
   // Durasi: sepanjang narasi (bila ada), paling sedikit sampai subtitle terakhir + 1 detik.
   const durasi = await hitungDurasi(folder, sb, subtitle);
-  const props: PropsVideo = { storyboard: { ...sb, tempat }, subtitle, peta, durasi };
+  const props: PropsVideo = { storyboard: { ...sb, tempat }, subtitle, peta, ...(sb.pembukaGlobe ? { globe: indeks.globe } : {}), durasi };
   await writeFile(path.join(folder, 'props.json'), JSON.stringify(props));
   return props;
 }

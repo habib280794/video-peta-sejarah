@@ -290,8 +290,10 @@ export const Panel: React.FC<{ e: Extract<EfekSiap, { jenis: 'panel' }>; t: numb
   const buka = spring({ frame: (t - e.t0) * fps, fps, config: { damping: 18, stiffness: 110 } });
   const pergi = halus((e.t1 - t) / 0.45);
   const isi = halus((t - e.t0 - 0.25) / 0.5);
-  const lebar = e.posisi === 'tengah' ? 980 : 760;
-  const cx = e.posisi === 'kiri' ? layar.lebar * 0.3 : e.posisi === 'kanan' ? layar.lebar * 0.7 : layar.lebar / 2;
+  const lebar = Math.min(layar.lebar - 60, e.posisi === 'tengah' ? 980 : 760);
+  const cxMau = e.posisi === 'kiri' ? layar.lebar * 0.3 : e.posisi === 'kanan' ? layar.lebar * 0.7 : layar.lebar / 2;
+  // layar sempit (vertikal): panel digeser ke dalam supaya tidak keluar tepi
+  const cx = Math.max(30 + lebar / 2, Math.min(layar.lebar - 30 - lebar / 2, cxMau));
   const cy = (layar.tinggi - layar.pita) / 2 + 10;
 
   return (

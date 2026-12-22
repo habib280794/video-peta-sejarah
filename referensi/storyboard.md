@@ -1,7 +1,7 @@
 # Skema storyboard.json
 
 Contoh lengkap yang benar: `contoh/badar/storyboard.json` (tokoh, pasukan, rute, buyar) dan
-`contoh/irak/storyboard.json` (wilayah kekuasaan, zoom-out, transisi dulu-sekarang).
+`contoh/irak/storyboard.json` (wilayah kekuasaan, zoom-out, transisi dulu-sekarang), `contoh/globe/storyboard.json` (pembuka globe).
 Periksa selalu dengan `npm run validasi -- <folder> --akhir`.
 
 ## Tingkat atas
@@ -35,12 +35,29 @@ Periksa selalu dengan `npm run validasi -- <folder> --akhir`.
 
 | Isian | Keterangan |
 |---|---|
-| `subtitle` | subtitle tampil di bawah (bawaan `true`) |
+| `ukuran` | `[1920, 1080]` lebar (YouTube), `[1080, 1920]` vertikal (Shorts/Reels/TikTok), `[1080, 1080]` persegi. Mengganti ukuran → jalankan ulang `npm run peta`. |
+| `subtitle` | subtitle tampil di bawah (bawaan `true`). Lebar: satu baris; vertikal/persegi: paling banyak dua baris, di vertikal dinaikkan agar tidak tertutup tombol aplikasi. Kalimat yang tidak muat dipecah otomatis menjadi beberapa tampilan berurutan. |
 | `kameraMendahului` | detik gambar mendahului narasi (bawaan 1). Biarkan bawaan. |
 | `audio.musikDb` | level musik saat ada narasi, relatif ke narasi; pedoman −15 s.d. −20 (bawaan −18). Di jeda narasi musik naik 6 dB bila `ducking` (bawaan ya). |
 | `kubu` | pihak yang bertikai; warna dipakai konsisten (pasukan, bendera papan, rute). Pakai warna redup yang cocok dengan peta sepia: hijau `#3f7a3a`, merah bata `#9b2d24`, coklat `#a4522c`, ungu `#6b3d7a`, biru tua `#2f5d8a`. |
 | `tempat` | **hanya** tempat yang belum ada di `data/tempat.json`, atau penimpa (mis. nama lain). Tempat baru wajib `nama` + `latlon` [lintang, bujur], sebaiknya `sumber` + `ketelitian`. Opsional: `namaModern` (null = tidak ada padanan modern; label hilang di peta modern), `berdiri` (tahun, untuk peringatan anakronisme). |
 | `tokoh` | `jenis: "nabi"` hanya untuk Nabi Muhammad ﷺ (kaligrafi bercahaya). Tokoh lain: siluet tanpa wajah. `keterangan` = papan kecil di atas (kabilah/peran). |
+
+### Pembuka globe (`pembukaGlobe`, opsional)
+
+```json
+"pembukaGlobe": { "lama": 5, "dari": [5, 118] }
+```
+
+Bola dunia berputar, lalu kamera menukik dan menyatu dengan peta adegan pertama. `{}` = pakai semua bawaan.
+- `lama`: 3–12 detik (bawaan 5). `dari`: [lintang, bujur] yang terlihat lebih dulu (bawaan: 100° di timur
+  tujuan). Untuk penonton Indonesia, `[5, 118]` memulai dari Nusantara.
+- Globe tampil **di dalam** adegan pertama, bersamaan dengan narasi; durasi video tidak bertambah.
+  Adegan pertama harus paling sedikit `lama` + 1 detik (validasi memeriksa).
+- Tujuannya otomatis = kamera adegan pertama. Cukup satu kunci kamera `"awal"` di adegan itu.
+- Label, tokoh, pasukan, rute, efek, dan pita tanggal adegan pertama yang tidak diberi `mulai` otomatis
+  menunggu globe selesai. Yang diberi `mulai` sebelum itu akan tertutup (validasi memperingatkan).
+- Setelah menambah `pembukaGlobe`, jalankan ulang `npm run peta`.
 
 Wilayah peta (bagian bumi yang diunduh, zoom ubin) **dihitung otomatis** dari semua tempat yang dipakai.
 Adegan berurutan yang cukup berdekatan berbagi satu peta dasar; kalau cerita melompat jauh

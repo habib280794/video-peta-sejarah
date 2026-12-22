@@ -10,8 +10,10 @@ import { geseranPada, hitungKeadaan, type Masukan } from './keadaan';
 import { LapisPeta } from './komponen/LapisPeta';
 import { LabelNegara, LabelSungai, LabelWilayah } from './komponen/LabelPeta';
 import { muatFont } from './font';
-import { PITA_SUBTITLE } from './tema';
+import { aturanSubtitle } from './tema';
 import { Panggung } from './komponen/Panggung';
+import { Globe } from './komponen/Globe';
+import { hitungGlobe } from './pembuka';
 import { FilterKapur } from './komponen/FilterKapur';
 import { LabelTempat } from './komponen/LabelTempat';
 import { KreditPeta } from './komponen/KreditPeta';
@@ -26,18 +28,19 @@ import { Cahaya, Gelembung, Hujan, Malam, Panel } from './komponen/Efek';
 
 muatFont();
 
-export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, durasi }) => {
+export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, globe: gambarGlobe, durasi }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const t = frame / fps;
 
   const pakaiSubtitle = sb.subtitle !== false;
+  const aturan = useMemo(() => aturanSubtitle(width, height), [width, height]);
   const masukan: Masukan = useMemo(() => {
-    const layar: Layar = { lebar: width, tinggi: height, pita: pakaiSubtitle ? PITA_SUBTITLE : 0 };
+    const layar: Layar = { lebar: width, tinggi: height, pita: pakaiSubtitle ? aturan.pita : 0 };
     const rentang = sb.adegan?.length ? rentangAdegan(sb, subtitle, durasi) : [];
     return { storyboard: sb, subtitle, peta, durasi, rentang, layar };
-  }, [sb, subtitle, peta, durasi, width, height, pakaiSubtitle]);
-  const cues = useMemo(() => pecahCue(subtitle), [subtitle]);
+  }, [sb, subtitle, peta, durasi, width, height, pakaiSubtitle, aturan]);
+  const cues = useMemo(() => pecahCue(subtitle, aturan), [subtitle, aturan]);
 
   const k = hitungKeadaan(masukan, t);
   if (!k) return <AbsoluteFill style={{ background: '#2a1f14' }} />;
@@ -47,6 +50,8 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
   // papan, pasukan & label jarak digeser penata letak supaya tidak saling menimpa
   const geseran = geseranPada(masukan, t, k.iAktif);
   const geserDari = (id: string): [number, number] => geseran.get(id) ?? [0, 0];
+
+  const globe = gambarGlobe ? hitungGlobe(sb, t, kam, meta, layar) : null;
 
   return (
     <AbsoluteFill style={{ background: '#2a1f14' }}>
@@ -124,6 +129,7 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
           );
         })}
       </Panggung>
+      {globe && gambarGlobe && <Globe lapis={gambarGlobe} g={globe} kam={kam} meta={meta} layar={layar} />}
       {/* suasana: malam menggelapkan peta & isinya, cahaya menembus gelap, hujan paling depan */}
       {k.efekSiap.map((e, j) => (e.jenis === 'malam' ? <Malam key={`malam-${j}`} e={e} t={t} /> : null))}
       {k.efekSiap.map((e, j) => (e.jenis === 'cahaya' ? <Cahaya key={`cahaya-${j}`} e={e} t={t} layar={layar} /> : null))}
@@ -143,7 +149,7 @@ export const Video: React.FC<PropsVideo> = ({ storyboard: sb, subtitle, peta, du
       <KreditPeta kredit={k.kredit} />
       {sb.logo && <Logo src={sb.logo} pita={layar.pita} />}
       {k.efekSiap.map((e, j) => (e.jenis === 'panel' ? <Panel key={`panel-${j}`} e={e} t={t} layar={layar} /> : null))}
-      {pakaiSubtitle && <Subtitle cues={cues} t={t} tinggiPita={layar.pita} />}
+      {pakaiSubtitle && <Subtitle cues={cues} t={t} aturan={aturan} />}
     </AbsoluteFill>
   );
 };
